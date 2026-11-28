@@ -1,0 +1,32 @@
+---
+import Site from '../../layouts/Site.astro';
+import PostRow from '../../components/PostRow.astro';
+import { postsByDate } from '../../data/blog';
+const posts=await postsByDate();
+const years=[...new Set(posts.map(p=>p.data.date.slice(0,4)))];
+const categories=[...new Set(posts.map(p=>p.data.category))];
+---
+<Site title="文章归档"><header class="pagehead"><div class="eyebrow">02 / WRITING ARCHIVE</div><h1>文章归档</h1><p>关于工程、AI 和日常生活的 {posts.length} 篇手记。</p></header>
+<input class="search" type="search" aria-label="搜索文章标题、标签、摘要" placeholder="搜索标题、标签或摘要…"/>
+<div class="filters">{['全部',...categories].map((c,i)=><button data-filter={c} aria-pressed={i===0}>{c}</button>)}</div>
+<p id="count" role="status" class="meta">共 {posts.length} 篇</p>
+{years.map(y=><section class="year"><h2>{y}</h2>{posts.filter(p=>p.data.date.startsWith(y)).map(post=><PostRow post={post}/>)}</section>)}</Site>
+<script>
+const search = document.querySelector<HTMLInputElement>('.search')!;
+const filters=document.querySelectorAll<HTMLButtonElement>('[data-filter]');
+let category='全部';
+function filter(){
+ const term=search.value.trim().toLowerCase(); let count=0;
+ for(const year of document.querySelectorAll<HTMLElement>('.year')){
+   let visible=0;
+   for(const row of year.querySelectorAll<HTMLElement>('.postrow')){
+     row.hidden=!(row.dataset.search!.includes(term) && (category==='全部'||category===row.dataset.category));
+     if(!row.hidden) visible++;
+   }
+   year.hidden=!visible; count+=visible;
+ }
+ document.querySelector('#count')!.textContent=count?'共 '+count+' 篇':'没有找到相关文章';
+}
+search.addEventListener('input',filter);
+for(const b of filters)b.addEventListener('click',()=>{ category=b.dataset.filter!;for(const f of filters)f.setAttribute('aria-pressed',String(f===b));filter() });
+</script>

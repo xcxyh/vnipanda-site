@@ -1,0 +1,8 @@
+---
+import { postUrl, reading, type Post } from '../data/blog';
+interface Props { post: Post }
+const {post}=Astro.props;
+const d=post.data;
+---
+<a class="postrow" href={postUrl(post)} data-category={d.category} data-search={[d.title,...d.tags,d.description].join(' ').toLowerCase()}>
+<time datetime={d.date}>{d.date.slice(0,10)}</time><strong>{d.title}</strong><small>{d.category} · {reading(post).minutes} 分钟</small><span aria-hidden="true">↗</span></a>

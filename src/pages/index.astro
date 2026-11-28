@@ -1,0 +1,16 @@
+---
+import Site from '../layouts/Site.astro';
+import Catalog from '../components/Catalog.astro';
+import PostRow from '../components/PostRow.astro';
+import { postsByDate } from '../data/blog';
+import { platforms } from '../data/site';
+const posts = await postsByDate();
+---
+<Site><section class="hero"><div><div class="eyebrow"><i></i> CREATOR INDEX <b>/</b> VOL. 01</div>
+<h1>你好，我是<span>皮克Pixel</span>。</h1>
+<p>跨界工程师、AI 短片创作者，也是独立小游戏玩家。<br class="desktop"/>这里收着我拍的片、做的游戏，和一路写下的手记。</p>
+<div class="social">{platforms.map(([name,url])=><a href={url} title={{抖音:"@皮克Pixel · neo10084",小红书:"@皮克Pixel",GitHub:"@xcxyh",RSS:"订阅全部文章"}[name]}>{name} <small>↗</small></a>)}</div></div>
+<a class="proof" href="/works/" aria-label="在作品馆查看复活者计划"><div class="print rear"><img src="/images/works/revive-main.jpg" alt="复活者计划主海报"/></div><div class="print front"><img src="/images/works/revive-ep02.jpg" alt="复活者计划第二集剧照"/><span>RE:VIVE <em>EP. 02</em></span></div></a></section>
+<div class="now"><strong>● NOW</strong><span>最近在做</span><a href="/play/">把湿颜料调色做成了浏览器里的小游戏 <b>↗</b></a></div>
+<section class="section"><div class="heading"><div><div class="eyebrow">01 / SELECTED WORKS</div><h2>精选作品目录</h2></div><a href="/works/">全部作品 →</a></div><Catalog featured/></section>
+<section class="section"><div class="heading"><div><div class="eyebrow">02 / FIELD NOTES</div><h2>最近在写</h2></div><a href="/blog/">文章归档 →</a></div>{posts.slice(0,8).map(post=><PostRow post={post}/>)}</section></Site>

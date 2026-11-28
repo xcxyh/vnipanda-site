@@ -1,0 +1,24 @@
+---
+import '../styles/global.css';
+import { site, projects } from '../data/site';
+interface Props { title?: string; description?: string; bare?: boolean }
+const { title, description = site.description, bare = false } = Astro.props;
+const nav = [['作品','/works/'],['文章','/blog/'],['在线试玩','/play/'],['关于','/about/']];
+---
+<!doctype html><html lang="zh-CN"><head>
+<meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>{title ? title + ' · ' + site.name : '皮克Pixel · 个人创作目录'}</title>
+<meta name="description" content={description}/><link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)}/>
+<link rel="alternate" type="application/rss+xml" title="皮克Pixel" href="/rss.xml"/>
+<link rel="icon" href="/img/icon.png"/>
+<script is:inline>try {document.documentElement.classList.toggle('dark',localStorage.theme==='dark')} catch {}</script>
+</head><body>
+{!bare && <header class="mast"><div class="wrap top"><a class="brand" href="/"><i class="mark" aria-hidden="true">P</i>皮克Pixel <small>vnipanda.xyz</small></a><nav aria-label="主导航">{nav.map(([name,url])=><a aria-current={Astro.url.pathname.replace(/\/$/,'') === url.slice(0,-1) ? 'page' : undefined} href={url}>{name}</a>)}<button id="theme" aria-label="切换暗房夜间" title="切换明暗主题"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg></button></nav></div></header>}
+<main class:list={[!bare && 'wrap']}><slot/></main>
+{!bare && <footer class="wrap foot"><span>© {new Date().getFullYear()} 皮克Pixel</span><div>{projects.map(([name,url])=><a href={url}>{name} ↗</a>)}</div></footer>}
+<script>
+const toggle = document.querySelector<HTMLButtonElement>('#theme');
+function syncTheme(){ toggle?.setAttribute('aria-pressed', String(document.documentElement.classList.contains('dark'))); }
+syncTheme();
+toggle?.addEventListener('click',()=>{const dark=document.documentElement.classList.toggle('dark');try{localStorage.theme=dark?'dark':'light'}catch{} syncTheme()});
+</script></body></html>
