@@ -1,0 +1,58 @@
+name: Deploy to Aliyun
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-vnipanda-site
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      ASTRO_TELEMETRY_DISABLED: "1"
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Typecheck, build, and verify
+        run: |
+          npm run check
+          npm run verify
+
+      - name: Prepare SSH key and known_hosts
+        env:
+          ALIYUN_SSH_KEY: ${{ secrets.ALIYUN_SSH_KEY }}
+        run: |
+          if [[ -z "$ALIYUN_SSH_KEY" ]]; then
+            echo "错误：未配置 GitHub Secret ALIYUN_SSH_KEY" >&2
+            exit 1
+          fi
+          mkdir -p "$HOME/.ssh"
+          chmod 700 "$HOME/.ssh"
+          printf '%s\n' "$ALIYUN_SSH_KEY" > "$HOME/.ssh/aliyun_deploy.pem"
+          chmod 600 "$HOME/.ssh/aliyun_deploy.pem"
+          ssh-keyscan -H 47.113.195.7 >> "$HOME/.ssh/known_hosts"
+          chmod 644 "$HOME/.ssh/known_hosts"
+
+      - name: Deploy atomically to Aliyun
+        env:
+          SSH_KEY: /home/runner/.ssh/aliyun_deploy.pem
+        run: bash scripts/deploy-aliyun.sh deploy
+
+      - name: Clean up SSH key
+        if: always()
+        run: rm -f "$HOME/.ssh/aliyun_deploy.pem"

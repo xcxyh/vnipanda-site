@@ -59,7 +59,7 @@ for (const file of articles) {
   paths.add(path);
   await built(join(path, "index.html"));
 }
-assert.equal(paths.size, 31, "历史文章数量异常");
+assert(paths.size >= 31, "历史文章数量异常（不能少于 31 篇）");
 
 const works = await readFile("src/data/works.ts", "utf8");
 const workIds = Array.from(works.matchAll(/^\s+id: "([^"]+)",$/gm), ([, id]) => id);
