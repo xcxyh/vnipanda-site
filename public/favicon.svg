@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <style>
+    .seal { fill: #B84A27; }
+    @media (prefers-color-scheme: dark) {
+      .seal { fill: #D8623B; }
+    }
+  </style>
+  <rect class="seal" width="64" height="64" rx="9" fill="#B84A27"/>
+  <path fill="#F8F5EE" fill-rule="evenodd" d="M13 16h20c10 0 15 4.5 15 12s-5 12-15 12h-5v8l5 2v3H13v-3l5-2V21l-5-2zm15 5v14h3c5 0 7-2.5 7-7s-2-7-7-7z"/>
+  <path fill="#F8F5EE" d="M48 10h8v8h-8z"/>
+</svg>

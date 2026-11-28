@@ -1,6 +1,15 @@
 ---
 import Site from '../../layouts/Site.astro';
 import Catalog from '../../components/Catalog.astro';
+import PlayGuide from '../../components/PlayGuide.astro';
+import { works } from '../../data/works';
 ---
-<Site title="作品馆"><header class="pagehead"><div class="eyebrow">01 / WORKS INDEX</div><h1>作品馆</h1><p>短片、游戏和开源工具，共八件作品。</p></header>
-<div class="now"><strong>● PLAY</strong><a href="/play/">进入 Chroma Vortex 湿颜料画室 →</a></div><section class="section"><Catalog/></section></Site>
+<Site title="作品馆">
+  <header class="pagehead">
+    <div class="eyebrow">01 / WORKS INDEX</div>
+    <h1>作品馆</h1>
+    <p>短片、游戏和开源工具，共 {works.length} 件作品。</p>
+  </header>
+  <PlayGuide/>
+  <section class="section" aria-label="全部作品"><Catalog/></section>
+</Site>

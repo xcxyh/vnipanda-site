@@ -1,27 +1,54 @@
 ---
 import { works, categories } from '../data/works';
+import WorkAction from './WorkAction.astro';
+
+interface Props { featured?: boolean }
 const { featured = false } = Astro.props;
-const entries = works.filter(w => !featured || w.featured);
+const entries = works.filter(work => !featured || work.featured);
 ---
-<div class="filters" aria-label="作品分类">{Object.entries({all:'全部', ...categories}).map(([key,label])=><button data-type={key} aria-pressed={key==='all'}>{label} <small>{String(entries.filter(w=>key==='all'||w.type===key).length).padStart(2,'0')}</small></button>)}</div>
-<div class="gridworks">{entries.map((w,i)=><article class="card" data-kind={w.type}>
-<div class="cover"><img src={w.images[0]} alt={w.title+'封面'} loading={i<2?'eager':'lazy'}/><span class="plate">FIG. {String(i+1).padStart(2,'0')}</span></div>
-<div class="cardbody"><div class="caption"><span>{categories[w.type]}</span><span>{w.tag}</span></div>
-<h3>{w.title}</h3><p>{w.summary}</p><div class="actions"><button class="preview" data-open={w.id} aria-haspopup="dialog" aria-label={'预览'+w.title}>预览作品 <span>＋</span></button><a href={w.links[0][1]}>{w.links[0][0]} ↗</a></div></div></article>)}</div>
-{entries.map(w=><dialog id={w.id} aria-labelledby={'title-'+w.id}>
-<div class="modalbar"><span>{categories[w.type]} / 作品预览</span><button data-close aria-label="关闭预览" autofocus>关闭 ×</button></div>
-<div class="modalbody"><h2 id={'title-'+w.id}>{w.title}</h2><p>{w.description}</p><div class="metrics">{w.metrics.map(m=><span>{m}</span>)}</div><div class="links">{w.links.map(([t,u])=><a href={u}>{t} ↗</a>)}</div>
-{w.images.map((img,n)=><figure><img src={img} alt={w.title+' · 预览图 '+(n+1)} loading="lazy"/><figcaption>{String(n+1).padStart(2,'0')} / {String(w.images.length).padStart(2,'0')}</figcaption></figure>)}</div></dialog>)}
+<div class="filters" aria-label="作品分类">
+  {Object.entries({ all: '全部', ...categories }).map(([key, label]) => (
+    <button type="button" data-type={key} aria-pressed={key === 'all'}>
+      {label} <small>{String(entries.filter(work => key === 'all' || work.type === key).length).padStart(2, '0')}</small>
+    </button>
+  ))}
+</div>
+<div class="gridworks">
+  {entries.map((work, index) => {
+    const shortcut = work.links.find(link => link.primary) ?? work.links[0];
+    const shortcutLabel = work.playUrl ? '在线试玩' : shortcut?.label;
+    return (
+      <article class="card" data-kind={work.type}>
+        <div class="cover">
+          <img src={work.images[0]} alt={work.title + '封面'} loading={index < 2 ? 'eager' : 'lazy'}/>
+        </div>
+        <div class="cardbody">
+          <div class="caption">{categories[work.type]}</div>
+          <h3>{work.title}</h3>
+          <div class="card-stat">
+            <strong>{work.statValue}</strong>
+            <span>{work.statDetail}</span>
+          </div>
+          <p>{work.summary}</p>
+          <div class="actions">
+            <a class="card-detail" href={`/works/${work.id}/`} aria-label={`查看详情：${work.title}`}>查看详情 →</a>
+            {shortcut && <WorkAction action={shortcut} label={shortcutLabel} class="card-shortcut"/>}
+          </div>
+        </div>
+      </article>
+    );
+  })}
+</div>
 <script>
-const buttons=document.querySelectorAll<HTMLButtonElement>('[data-type]');
-for(const button of buttons) button.addEventListener('click',()=>{
-  for(const b of buttons) b.setAttribute('aria-pressed',String(b===button));
-  for(const card of document.querySelectorAll<HTMLElement>('[data-kind]')) card.hidden=button.dataset.type!=='all' && card.dataset.kind!==button.dataset.type;
-});
-for(const button of document.querySelectorAll<HTMLButtonElement>('[data-open]')){
-  const dialog=document.getElementById(button.dataset.open!) as HTMLDialogElement;
-  button.addEventListener('click',()=>{dialog.showModal();dialog.scrollTop=0});
-  dialog.querySelector('[data-close]')?.addEventListener('click',()=>dialog.close());
-  dialog.addEventListener('click',e=>{if(e.target===dialog) dialog.close()});
-}
+  const buttons = document.querySelectorAll<HTMLButtonElement>('.filters [data-type]');
+  const cards = document.querySelectorAll<HTMLElement>('.gridworks [data-kind]');
+
+  for (const button of buttons) {
+    button.addEventListener('click', () => {
+      for (const filter of buttons) filter.setAttribute('aria-pressed', String(filter === button));
+      for (const card of cards) {
+        card.hidden = button.dataset.type !== 'all' && card.dataset.kind !== button.dataset.type;
+      }
+    });
+  }
 </script>

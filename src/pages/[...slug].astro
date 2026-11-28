@@ -1,6 +1,7 @@
 ---
 import { render } from 'astro:content';
 import Site from '../layouts/Site.astro';
+import TocLinks from '../components/TocLinks.astro';
 import { postsByDate, postUrl, reading } from '../data/blog';
 export async function getStaticPaths(){
  const posts=await postsByDate();
@@ -10,7 +11,32 @@ const { post, older, newer }=Astro.props;
 const d=post.data;
 const {Content,headings}=await render(post);
 const stats=reading(post);
+const hasToc = headings.length > 0;
 ---
-<Site title={d.title} description={d.description}><article class="reading"><header class="pagehead"><a class="back" href="/blog/">← 文章归档</a><div class="eyebrow">{d.date.slice(0,10)} / {d.category}</div><h1>{d.title}</h1><div class="meta">{stats.words.toLocaleString('zh-CN')} 字 · 约 {stats.minutes} 分钟　{d.tags.map(tag=>'#'+tag).join(' ')}</div></header>
-{headings.length>0 && <details class="toc"><summary>文章目录</summary><ol>{headings.map(h=><li style={'margin-inline-start:'+Math.max(0,h.depth-2)+'em'}><a href={'#'+h.slug}>{h.text}</a></li>)}</ol></details>}
-<div class="prose"><Content/></div><nav class="adjacent" aria-label="相邻文章">{older && <a href={postUrl(older)}><small>上一篇</small>{older.data.title}</a>}{newer && <a href={postUrl(newer)}><small>下一篇</small>{newer.data.title}</a>}</nav></article></Site>
+<Site title={d.title} description={d.description}>
+  <article class:list={['reading', hasToc && 'reading--with-toc']}>
+    <header class="pagehead">
+      <a class="back" href="/blog/">← 文章归档</a>
+      <div class="eyebrow">{d.date.slice(0, 10)} / {d.category}</div>
+      <h1>{d.title}</h1>
+      <div class="meta">{stats.words.toLocaleString('zh-CN')} 字 · 约 {stats.minutes} 分钟　{d.tags.map(tag => '#' + tag).join(' ')}</div>
+    </header>
+    {hasToc && (
+      <>
+        <details class="toc">
+          <summary>文章目录</summary>
+          <TocLinks headings={headings} />
+        </details>
+        <nav class="toc-sidebar" aria-labelledby="toc-title">
+          <p id="toc-title">文章目录</p>
+          <TocLinks headings={headings} />
+        </nav>
+      </>
+    )}
+    <div class="prose"><Content /></div>
+    <nav class="adjacent" aria-label="相邻文章">
+      {older && <a href={postUrl(older)}><small>上一篇</small>{older.data.title}</a>}
+      {newer && <a href={postUrl(newer)}><small>下一篇</small>{newer.data.title}</a>}
+    </nav>
+  </article>
+</Site>

@@ -1,0 +1,14 @@
+---
+import type { WorkLink } from '../data/works';
+
+interface Props { action: WorkLink; class?: string; label?: string }
+const { action, class: className, label = action.label } = Astro.props;
+const external = /^https?:\/\//.test(action.href ?? '');
+---
+{action.copy ? (
+  <button class={className} type="button" data-copy={action.copy} title={`复制抖音号 ${action.copy}`}>{label}</button>
+) : action.href && (
+  <a class={className} href={action.href} target={external ? '_blank' : undefined} rel={external ? 'noopener' : undefined}>
+    {label} <span aria-hidden="true">{external ? '↗' : '→'}</span>
+  </a>
+)}

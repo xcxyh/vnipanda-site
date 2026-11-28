@@ -58,7 +58,9 @@ check_page() {
 check_page / index.html
 if [[ "$mode" == deploy ]]; then
   check_page /blog/ blog/index.html
-  check_page /play/chroma-vortex/index.html play/chroma-vortex/index.html
+  check_page /play/quan-jiao-jin-qu/index.html play/quan-jiao-jin-qu/index.html
+  check_page /play/quan-ji-shang-qu/index.html play/quan-ji-shang-qu/index.html
+  check_page /works/phonecase/index.html works/phonecase/index.html
 fi
 touch "$slot.rollback-ready"
 trap - EXIT HUP INT TERM

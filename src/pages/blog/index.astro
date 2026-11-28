@@ -10,7 +10,14 @@ const categories=[...new Set(posts.map(p=>p.data.category))];
 <input class="search" type="search" aria-label="搜索文章标题、标签、摘要" placeholder="搜索标题、标签或摘要…"/>
 <div class="filters">{['全部',...categories].map((c,i)=><button data-filter={c} aria-pressed={i===0}>{c}</button>)}</div>
 <p id="count" role="status" class="meta">共 {posts.length} 篇</p>
-{years.map(y=><section class="year"><h2>{y}</h2>{posts.filter(p=>p.data.date.startsWith(y)).map(post=><PostRow post={post}/>)}</section>)}</Site>
+{years.map(year => (
+  <section class="year" aria-labelledby={`year-${year}`}>
+    <h2 id={`year-${year}`}>{year}</h2>
+    <div>
+      {posts.filter(post => post.data.date.startsWith(year)).map(post => <PostRow post={post} />)}
+    </div>
+  </section>
+))}</Site>
 <script>
 const search = document.querySelector<HTMLInputElement>('.search')!;
 const filters=document.querySelectorAll<HTMLButtonElement>('[data-filter]');

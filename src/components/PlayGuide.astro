@@ -1,0 +1,11 @@
+---
+import { games } from '../data/games';
+---
+<nav class="play-guide" aria-label="小游戏试玩">
+  <strong>在线试玩</strong>
+  <div>
+    {Object.values(games).map(({ title, playUrl }) => (
+      <a href={playUrl}>《{title}》 <span aria-hidden="true">→</span></a>
+    ))}
+  </div>
+</nav>

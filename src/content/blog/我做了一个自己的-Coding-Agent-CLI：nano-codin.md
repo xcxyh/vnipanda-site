@@ -3,316 +3,129 @@ title: "我做了一个自己的 Coding Agent CLI：nano-codin"
 date: "2026-03-22T19:41:00+08:00"
 legacySlug: "我做了一个自己的-Coding-Agent-CLI：nano-codin"
 legacyPath: "2026/03/22/我做了一个自己的-Coding-Agent-CLI：nano-codin"
-category: "随笔"
-description: "做 AI Coding 这件事，过去一段时间我一直更关心 workflow，而不是单次 demo。"
-tags: []
+category: "AI 与工程"
+description: "从最早用 LangGraph 堆出来的 0.1 版，到 v0.2.1 亲手拆掉图编排、回归 ~110 行异步循环与统一事件流水账，记录 nano-codin 的架构重构与取舍。"
+tags:
+  - "AI Coding"
+  - "Agent"
+  - "TypeScript"
+  - "开源"
 ---
-# 我做了一个自己的 Coding Agent CLI：nano-codin
+> 更新说明：这篇文章最早写于 `v0.1.x` 阶段。到 `v0.2.0 / v0.2.1` 我对 `nano-codin` 做了一次彻底的架构重写——亲手拆掉了最初引入的 LangGraph 状态图、阶段门控、仓库索引和一堆过度设计的服务，把内核收成了一个能直接嵌进项目的轻量 TypeScript Harness。下面按当前 `v0.2.1` 的真实架构重新整理了一遍，顺便交代清楚为什么要做这场减法。
 
-做 AI Coding 这件事，过去一段时间我一直更关心 workflow，而不是单次 demo。
+折腾 AI Coding 这一年，我越来越在意一件事：怎么把一个 Coding Agent 做得**看得懂、改得动、在真实仓库里靠得住**，而不是只做一次漂亮的终端演示。
 
-我会长期看各种 agent、编排框架、CLI 工具，也会自己把它们接进真实开发流程里跑。但越用越明显的一点是：很多东西都能“演示会写代码”，却很难真正稳定地进入终端工作流。它们可能很聪明，也可能很炫，但一到持续修改、反复验证、上下文收敛、失败恢复这些工程细节上，就开始变得不可控。
+市面上能改代码的工具已经不少，但用久了就会发现，很多框架喜欢把状态藏进层层封装的图节点和黑盒编排里。顺风局看着很炫，一旦遇到改文件覆盖、命令卡死、进程崩掉或者模型没跑测试就提前交差，根本无从排查。干脆自己写一个，把每一块骨头都摊开在台面上。
 
-所以我决定自己做一个。
+这个项目叫 **nano-codin**（官网 [nano-codin.vnipanda.xyz](https://nano-codin.vnipanda.xyz/)，源码 [github.com/xcxyh/nanoCodin](https://github.com/xcxyh/nanoCodin)）。现在它既是 `npm install -g nano-codin` 就能跑的终端 AI 编程助手，也是一套不绑死终端界面的独立 TypeScript Agent 核心库。
 
-这个项目叫 **nano-codin**。它不是为了证明 agent 能写代码，而是为了验证另一件更重要的事：**一个 Coding Agent，到底怎样才能真正进入工程工作流。**
+## 先说这场大重构：我亲手拆掉了哪些东西
 
-## 为什么我要自己做 nano-codin
+最早在 3 月写 `v0.1.0` 的时候，我走了很多做 Agent 的人都会走的弯路：觉得“工程化”就得上重型架构。那时候我往里塞了 LangGraph 状态机、五阶段流程（`discover -> plan -> execute -> verify -> finalize`）、阶段步数预算、`RepoIndexer` 增量索引、`CompressionManager` 自动压缩、`RecoveryEngine` 自动重试、`delegate` 子代理，还有一套强制输出的长总结。
 
-如果只是“让大模型帮我改几行代码”，其实市场上已经有很多选择了。
+真拿它去跑真实项目几个月后，毛病全暴露出来了：
 
-但我真正想要的，不是一个会表演的 agent，而是一个能长期待在 terminal 里的工程组件。它应该能理解 repo，先探索，再计划，再执行，再验证，最后给出结构化总结。更重要的是，它要能解释自己在做什么，为什么这么做，做错了怎么收回来。
+- **图编排和阶段卡口经常自己跟自己打架**。模型本来查完一个文件就能直接改，偏偏被硬拆出来的阶段规则来回拦截，白烧了不少 Token，出了错光排查是哪个节点把状态改歪了就得看半天。
+- **自动压缩和长期记忆反而容易引入幻觉**。把原始工具调用记录揉成摘要之后，模型经常记混之前到底改没改成功某个文件。
+- **耦合太死**。想把内核单独抽出来嵌进别的脚本或服务里用，结果一 `import` 就把 Ink 终端 UI、模型 SDK 和本地配置全带进来了。
 
-换句话说，我想要的不是一个黑盒助手，而是一个 **可观察、可恢复、可约束、可扩展** 的最小化内核。
+所以从 `v0.1.6` 拆掉 LangGraph 开始，到 `v0.2.0 / v0.2.1` 我干脆彻底推倒重来，把图节点、阶段门控、仓库索引、子代理委派、自动长期记忆和强制长总结**全部砍掉了**。
 
-这也是 nano-codin 的出发点。
+## 重构后的核心：一个 ~110 行循环 + 一份统一流水账
 
-## 一句话介绍 nano-codin
+砍完冗余之后，`nano-codin` 的主干只剩下两样最结实的东西：
 
-**nano-codin 是一个基于 TypeScript、LangGraph 和 Ink 构建的 Coding Agent CLI。**
+### 1. 一个纯 TypeScript 异步循环（`src/agent/run.ts`）
 
-它的目标很直接：在终端里完成一条完整的 coding loop，包括代码理解、任务规划、文件修改、命令验证，以及最后的结果总结。
+整个执行内核收到了大约 110 行代码，核心就是标准的一轮轮异步循环：组装上下文 → 调模型拿 tool calls 或最终回复 → 执行工具并把事实写进事件流 → 结束前跑一遍 `beforeFinish(session)` 钩子决定能不能交差。几分钟就能从头读到尾，没有任何藏在框架深处的魔法。
 
-它不是一个 all-in-one 平台，也不是一个追求 feature list 的大而全产品。相反，我刻意把边界收得很窄，把核心做得更硬：
+### 2. 单一事实源的事件流（`Session.events[]`）
 
-- 单代理 ReAct loop
-- phase-aware workflow
-- 显式 Tool Registry
-- 分层上下文
-- sandbox policy
-- recovery / compression / checkpoint
+所有视图不再各自维护一份状态，全部从按时间顺序追加的同一份事件流里派生出来（包括 `user`、`model_start`、`model_end`、`usage`、`tool_start`、`tool_end`、`notice`、`finish`）：
 
-我更愿意把它看成一个 **production-oriented minimal agent runtime**。
+- **发给 AI 的对话记忆**：从事件流里按 `maxHistoryChars` 裁剪拼装，保留原生 assistant/tool 调用顺序；
+- **终端实时界面**：订阅实时事件与流式输出快照，跑完自动折叠过程日志（随时按 `Ctrl+O` 展开翻参数和输出，不丢输入框草稿）；
+- **改后验收与计划视图**：直接从事件流里算清楚“最近一次改文件之后，有没有跑过真正通过的验证命令”；
+- **本地崩溃存档与离线复盘**：`v0.2.1` 把持久化升级成了**不可变基础快照（`<id>.json`）+ 分段追加的 JSONL 日志（`<id>.journal/`）**。哪怕跑到一半终端崩了、末尾写出一半截断行，下次 `nano-codin --resume` 也能容错恢复并检测多进程写冲突；跑 `nano-codin --review` 还能不花一分钱模型调用，直接核对本地执行证据。
 
-## 我想解决的，不只是“调用大模型写代码”
+## 8 个显式工具，以及写死在代码里的安全边界
 
-这类工具最容易被误解的一点，就是大家会把“会写代码”当作目标本身。
+CLI 默认挂载的不是一堆花哨工具，而是精简出来的 **8 个基础工具**（由 `nano-codin/tools` 导出，也可以按需挑选或全部替换）：
 
-但在真实工程里，问题从来不只是生成代码。真正麻烦的是这些：
+- 查代码：`ls`、`grep`、`view`（文本读取限制 8 MiB，超长内容显式截断并返回续读行列信息）
+- 改代码：`create`（绝不覆盖已有文件）、`str_replace`（精确替换，整文件重写必须先 `view` 拿到 SHA256 指纹再做受保护原子替换，拒绝软硬链接和特殊文件）
+- 执行与协作：`bash`、`todo`、`ask_user_question`
 
-- 上下文不断膨胀，模型开始忘事
-- 还没想清楚就直接改文件
-- 改完以后没有验证，却直接宣布完成
-- shell 命令和文件修改没有约束，任务很容易失控
-- 中途报错后，整个执行轨迹无法恢复
+几道真正保命的护栏全部放在代码层：
 
-所以我给 nano-codin 定的几条设计原则很简单：
+1. **防误覆盖与明确副作用**：前置检查失败明确标记 `changed = false`，遇到中断或不确定副作用标记 `uncertainChanges = true`，绝不让模型“改失败了还以为改成功了”。
+2. **受控终端审批**：默认 `ask` 策略下，执行命令会弹窗给 `[y] 本次 · [a] 会话 · [n] 拒绝`；如果是非交互模式且没提供审批处理器，直接明确失败，绝不偷偷放行。超时或按 `Esc / Ctrl+C` 取消时会清理整个子进程树。
+3. **改完必须过验收，甚至能查 PR 交付**：通过 `src/coding/` 里的 `requireVerification` 钩子，只要声明过文件修改，没跑独立成功的验证命令就不许提前结束（故意把只读探查命令和源码验证域拆开，防止模型跑个 `ls` 就蒙混过关）。`v0.2.1` 还补了端到端 PR 交付检查（`src/coding/pullRequest.ts`），核对远端 PR 处于 `OPEN`、目标分支正确，且提交和本地 `git rev-parse HEAD` 对得上。
 
-- **small core**
-- **explicit state**
-- **safe execution**
+## 不只是 CLI，也是可嵌入的 6 模块 Harness
 
-比起“再接一个酷炫能力”，我更在意状态是不是显式的，动作是不是可审计的，失败之后能不能继续跑。
+重构之后，我觉得最顺手的一点是包边界变得非常干净。`package.json` 一共拆出了 6 个独立导出入口：
 
-## nano-codin 的核心能力
+- `nano-codin`：纯核心 `createAgent` / `defineTool`，**不依赖 Ink、模型 SDK、Shell 或本地配置**；
+- `nano-codin/models`：OpenAI / Anthropic 兼容适配器，带独立的总超时、空闲超时和有界重试（认证或 Schema 错误不重试）；
+- `nano-codin/tools`：8 个默认编码工具；
+- `nano-codin/session`：`FileSessionStore` 分段 JSONL 持久化；
+- `nano-codin/context`：按层级读取 `AGENTS.md`、工作区笔记与 `.agents/skills/` 技能文件（终端里敲 `@` 选文件、`/` 或 `$` 调技能）；
+- `nano-codin/templates`：可选的 Handlebars 提示词模板引擎（核心本身不强绑模板库）。
 
-从实现上看，nano-codin 现在已经具备了一条比较完整的最小闭环。
+想在自己的 TypeScript 项目里嵌一个可控的小 Agent，几行代码就能跑起来：
 
-### 1. ReAct 单代理循环
+```ts
+import { z } from "zod";
+import { createAgent, defineTool } from "nano-codin";
+import { createModelProvider } from "nano-codin/models";
 
-核心执行模型仍然是经典的 ReAct：`Thought -> Action -> Observation`。但我没有把它停留在 prompt pattern，而是把它放进了 LangGraph 的状态图里，让 agent 的状态、步数、phase、recovery history 都有明确归属。
+const add = defineTool({
+  name: "add",
+  description: "Add two numbers",
+  schema: z.object({ a: z.number(), b: z.number() }),
+  async execute({ a, b }) {
+    return { ok: true, output: String(a + b) };
+  },
+});
 
-### 2. Phase-aware workflow
+const agent = createAgent({
+  model: createModelProvider({
+    provider: "openai",
+    name: "your-model",
+    apiKey: process.env.MODEL_API_KEY!,
+    baseUrl: null,
+  }),
+  tools: [add],
+  instructions: "Use add to calculate. Answer briefly.",
+});
 
-我把任务过程拆成了五个阶段：
-
-`discover -> plan -> execute -> verify -> finalize`
-
-这件事看起来很朴素，但它直接解决了很多“玩具 Agent”最常见的问题。尤其是 discover 和 execute 被明确分开之后，agent 不会刚看两眼 repo 就立刻开始乱改。
-
-### 3. Tool Registry
-
-工具层被收敛成一个显式 registry，目前分成四类：
-
-- `fs`: `ls`、`tree`、`grep`、`repo_index_query`、`read_context`
-- `edit`: `view`、`create`、`insert`、`str_replace`
-- `shell`: `bash`
-- `planning`: `todo`、`delegate`、`summarize_changes`
-
-这很重要，因为 agent 的能力边界，不应该藏在 prompt 里，而应该体现在工具协议里。
-
-### 4. Layered context
-
-nano-codin 不是只喂聊天记录。它会从三个层级加载上下文：
-
-- `AGENTS.md`
-- `.nanocodin/context.md`
-- `.nanocodin/memory.md`
-
-前者更像 repo 级行为约束，后两者更像项目背景和持久记忆。这样做的好处是，context 不再只有“这一轮对话里说过什么”，而是开始有结构。
-
-### 5. Repo index / compression / recovery / delegate
-
-这是我觉得它逐渐脱离 demo 感的关键部分：
-
-- `RepoIndexer` 会做增量索引，支持 `repo_index_query`
-- `CompressionManager` 会在上下文压力过高时压缩历史轨迹，保留最近步骤并生成结构化 session memory
-- `RecoveryEngine` 会对常见错误做单步恢复，比如 schema 错误、命令不存在、测试脚本缺失
-- `delegate` 支持轻量级只读子任务，把探索工作局部外包，再把结果结构化带回主流程
-
-这些都不是最显眼的 feature，但它们决定了一个 agent 是不是能连续工作。
-
-### 6. Provider routing
-
-模型接入层支持 OpenAI-compatible 和 Anthropic-compatible 路由，同时支持自定义 base URL。这个设计不花哨，但它让 nano-codin 更容易放进不同团队现有的 provider 体系里，而不是强绑定单一平台。
-
-## 这项目最关键的设计取舍
-
-很多选择不是“不会做”，而是“故意不先做”。
-
-### 为什么先做单代理，而不是 multi-agent
-
-我并不反对 multi-agent，但我对它的优先级判断一直比较保守。
-
-因为在大多数 coding task 里，先把一个 agent 的状态管理、计划约束、验证闭环和恢复机制打磨清楚，比把三个 agent 同时拉起来更重要。单代理先跑稳，才能知道哪些能力真的需要 delegation，哪些只是把问题拆得更复杂。
-
-所以 nano-codin 现在有 `delegate`，但它仍然是以单代理主循环为核心。这是有意为之。
-
-### 为什么优先做 CLI，而不是 GUI
-
-Coding Agent 最自然的落点，本来就应该是 terminal。
-
-终端里已经有 repo、shell、git、test runner、package manager。CLI 不是妥协，而是最短路径。先把 agent 放进已有工作流，比先做一个更漂亮的外壳更重要。
-
-这也是为什么我用了 Ink 做终端 UI，而不是先去做一层 web console。
-
-### 为什么强调 plan gate / verify gate / sandbox policy
-
-如果一个 agent 可以直接修改文件、执行命令、最后还自己宣布“完成了”，那它默认就是不安全的。
-
-所以我把几个 gate 做成了一等公民：
-
-- **plan gate**: 没有 todo 列表，没有 verification goal 和 command，就不允许执行 mutating action
-- **verify gate**: 对“fix / bug / implement / refactor”这类任务，如果没有跑验证，不允许直接 `final`
-- **sandbox policy**: shell 命令有 `allow / ask / deny` 策略，危险命令直接拦，写操作默认需要确认
-
-这些机制不是为了保守，而是为了让 agent 的行为接近真实工程协作。
-
-### 为什么 repo index、session memory、checkpoint 更重要
-
-炫技 feature 很容易吸引注意力，但真正决定可用性的，往往是那些不起眼的系统细节。
-
-比如：
-
-- repo index 决定它理解代码库是不是足够快
-- session memory 决定它压缩上下文之后会不会失忆
-- checkpoint 决定任务被打断之后能不能 `continue`
-
-如果这些东西没有，agent 就很难从一次性演示变成可持续使用的工具。
-
-## 架构是怎么组织的
-
-nano-codin 的目录不复杂，但边界切得比较清楚。
-
-### 入口装配层：`src/index.ts`
-
-这里负责 runtime 装配：加载 `.env`、解析 runtime config、读取 context sources、初始化 repo index、组装 Tool Registry、创建 `CodingAgentGraph`，最后挂到 Ink 控制台。
-
-它不做复杂决策，只负责把依赖拼好。
-
-### Agent 内核：`src/agent/`
-
-这里是系统真正的心脏。
-
-- `agentGraph.ts` 负责 LangGraph 状态机和 agent 主循环
-- `reactLoop.ts` 负责 prompt 输入输出结构、response parse、execution state formatting
-
-也就是说，`src/agent/` 处理的是“agent 如何思考和流转”，而不是“具体干什么活”。
-
-### Tool 层：`src/tools/`
-
-所有能力都通过 Tool Registry 暴露，schema 用 Zod 做约束。这样工具既有统一入口，也有明确的输入验证，不需要把行为隐藏在 prompt 约定里。
-
-这是我很坚持的一点：**能力应该被注册，不应该被暗示。**
-
-### 横切服务：`src/services/`
-
-这一层承载的是工程性能力：
-
-- `configLoader`
-- `contextLoader`
-- `repoIndexer`
-- `compressionManager`
-- `recoveryEngine`
-- `sessionCheckpoint`
-- `agentPolicy`
-- `executionSummary`
-
-这些文件单看都不“性感”，但它们基本决定了 nano-codin 不是一个脚本，而是一个 runtime。
-
-### Prompt 层：`src/prompts/`
-
-prompt 不只是 system text，还包括模板化渲染和 execution-state 注入。换句话说，prompt 在这里是显式资源，而不是散落在代码里的字符串。
-
-### 终端 UI：`src/ui/`
-
-UI 层负责把 agent 的运行状态实时展示出来，包括 thought、action、observation、phase、todo 状态、verification 状态和最新 snapshot。它不改变 agent 逻辑，只负责把执行过程变得可见。
-
-这就是模块边界的核心原则：**agent 做决策，tool 做动作，service 做保障，UI 做可视化。**
-
-## 一个典型任务是怎么跑起来的
-
-如果把 nano-codin 的执行过程压缩成一条主线，大概是这样：
-
-```text
-User Task
-  -> Build Prompt
-  -> Model decides Thought / Action
-  -> ToolRegistry validates and executes
-  -> Observation returns to agent
-  -> Phase gate checks plan / verify
-  -> Final summary
+const result = await agent.run("Calculate 2 + 3");
+console.log(result.answer);
 ```
 
-再展开一点，会看到几个关键节点：
+想换模型协议、换存储介质、换审批界面或者关掉验收钩子，把对应的 `model`、`tools`、`instructions`、`ask`、`save`、`beforeFinish` 传进去就行，不用改一行核心源码。
 
-1. 用户在 terminal 里输入任务
-2. agent 组装 system prompt、trajectory、execution state、project context
-3. 模型输出 `Thought / Action / Action Input`
-4. Tool Registry 做 schema 校验、权限判断和实际执行
-5. observation 回流到 agent state
-6. 如果动作不合法，会被 phase gate 拦回 `plan`
-7. 如果验证缺失，会被 verify guard 拦回 `verify`
-8. 最终输出带 execution summary 的结论
+## 现在整个目录长什么样
 
-这个过程中，agent 不是一路向前冲，而是不断在“生成动作”和“被工程约束修正”之间来回校准。
+经过 `v0.2.1` 这一轮模块整理，代码职责也比初版清爽得多：
 
-## 我认为 nano-codin 和“玩具 Agent”真正拉开差距的地方
+- `src/agent/`：极简主循环、会话状态和历史裁剪
+- `src/model/`：统一协议层（`protocol.ts`）与多厂商适配
+- `src/tools/`：8 个显式工具与 SHA256 受保护写入
+- `src/session/`：不可变快照 + 分段 JSONL 日志存储与崩溃恢复
+- `src/coding/`：验证钩子、验收反馈（`checkFeedback.ts`）、计划投影与 PR 交付校验（`pullRequest.ts`）
+- `src/config/`、`src/context/`、`src/templates/`、`src/ui/`：配置优先级（CLI > 环境变量 > `~/.nanocodin/config.yaml` > 默认值）、技能发现、模板渲染和 Ink 终端界面
+- `frontend/`：独立的产品展示官网（已部署在 [nano-codin.vnipanda.xyz](https://nano-codin.vnipanda.xyz/)）
 
-如果要说一个观点最集中的地方，我会放在这里。
+## 一点真实体会
 
-我觉得一个 Agent 是否进入工程世界，不看它会不会调模型，也不看它能不能改文件，而看它有没有下面这些能力：
+从 `v0.1.0` 一路折腾到 `v0.2.1`，前后补了近两百个回归单测和包导出检查，最大的感受反而是**克制比堆功能难得多**。
 
-### 1. Phase budget，防止无限探索和无效循环
+以前总怕 Agent 能力不够，什么都想提前替它编排好；真做了一圈才明白，把模型编排做复杂特别容易，难的是把最底层的循环、文件写入安全、命令审批、超时取消和崩溃日志做扎实。现在这套小内核虽然看着朴素，但它终于成了我自己敢放心天天在终端里用、也敢放心放开源给别人读的代码。
 
-`discover`、`plan`、`execute + verify` 都有独立 budget。这样 agent 不能无限读 repo，也不能一直卡在规划阶段自我循环。
+如果你也想折腾一个能看懂、能改得动的 Coding Agent，欢迎直接翻源码或者装来试试：
 
-### 2. Verify guard，防止“没验证就宣布完成”
-
-这一点非常关键。很多 agent 最不靠谱的地方，不是改错了，而是没验证就说自己改对了。nano-codin 会明确阻止这种行为。
-
-### 3. Plan gate，防止直接乱改
-
-没有 todo，没有 verification plan，就不允许进入 mutating path。这个约束会显著降低“先动手再想”的失控概率。
-
-### 4. Recovery / compression / checkpoint，提升连续性
-
-能否恢复、能否压缩、能否续跑，是我判断一个 agent 是否接近工程化的重要指标。nano-codin 现在虽然还是最小实现，但已经把这三个点都放进了核心流程里。
-
-说得更直接一点：
-
-**一个会调用模型的 CLI，不一定是 Coding Agent。**
-
-**但一个有 phase、gate、memory、recovery、checkpoint 的 CLI，才开始像真正能进工作流的 agent runtime。**
-
-## 当前还不完美的地方
-
-当然，它现在离“完整产品”还很远。
-
-首先，nano-codin 仍然是一个最小化 CLI。它有工程骨架，但还不是完整平台。插件生态、协作能力、扩展协议、长期 memory 策略，都还在很早期的阶段。
-
-其次，复杂任务的效果仍然高度依赖模型质量和 prompt discipline。系统可以尽量约束 agent，但不能完全替代模型本身的推理质量。
-
-另外，当前 delegation 还是轻量级只读子任务，不是完整 multi-agent orchestration。这个边界是刻意收敛出来的，但也意味着它暂时不会覆盖所有复杂协作场景。
-
-我反而觉得，主动承认这些限制很重要。因为工程化不是“什么都能做”，而是“知道自己现阶段该做什么，不该做什么”。
-
-## 为什么我会继续做这个项目
-
-nano-codin 对我来说，不只是一个 side project。
-
-它更像一个持续演进的实验场。很多我关心的问题，其实都可以在这个项目里验证：
-
-- Coding Agent 的最小可靠内核应该长什么样
-- workflow orchestration 应该在哪一层做，做到什么程度
-- memory、planning、verification 之间怎样形成稳定闭环
-- 一个 agent runtime 怎么从“自己能用”走向“团队可复用”
-
-未来我会继续往几个方向推进：
-
-- 更强的 delegation 机制
-- 更稳定的 execution policy
-- 更系统化的 memory 设计
-- 更清晰的 workflow 抽象
-
-但这些演进，都会建立在现有这个小内核之上，而不是重新堆一个更大的黑盒。
-
-## 结尾
-
-回到最开始那个问题：既然市面上已经有很多 AI Coding 工具了，为什么我还要自己做一个 Coding Agent？
-
-我的答案其实很简单。
-
-因为我想验证的，不是 agent 能不能写代码，而是 **AI Coding 能不能从“会用”推进到“可复用、可规模化、可工程落地”**。
-
-nano-codin 就是在这个问题上的一次具体实践。
-
-它还不大，也还不完美，但至少它已经不是一个只会演示的 demo 了。它开始长出 runtime、policy、memory、checkpoint 和 verification 这些真正属于工程系统的部分。
-
-如果你也在关注 Coding Agent、terminal workflow 或 agent orchestration，欢迎看看这个项目：
-
-- GitHub: `https://github.com/xcxyh/nanoCodin`
-
-后面我也准备继续写这个系列，把里面一些关键设计单独展开，比如 phase-aware loop、plan gate、verify guard、context compression，以及为什么我对“先把单代理做好”这件事这么执着。
-
-因为在我看来，这些看起来不那么热闹的工程细节，才是 AI Coding 真正开始落地的地方。
+- 项目官网：[https://nano-codin.vnipanda.xyz/](https://nano-codin.vnipanda.xyz/)
+- GitHub 源码：[https://github.com/xcxyh/nanoCodin](https://github.com/xcxyh/nanoCodin)
+- 快速安装：`npm install -g nano-codin`（需要 Node.js 20.5+）

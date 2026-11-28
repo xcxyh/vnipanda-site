@@ -1,0 +1,80 @@
+---
+import Site from '../../layouts/Site.astro';
+import WorkAction from '../../components/WorkAction.astro';
+import { categories, works, type Work } from '../../data/works';
+
+export function getStaticPaths() {
+  return works.map((work, index) => ({
+    params: { id: work.id },
+    props: { work, previous: works[index - 1], next: works[index + 1] },
+  }));
+}
+
+interface Props { work: Work; previous?: Work; next?: Work }
+const { work, previous, next } = Astro.props;
+---
+<Site title={work.title} description={work.summary}>
+  <article class="work-detail">
+    <header class="pagehead work-head">
+      <a class="back" href="/works/">← 作品馆</a>
+      <div class="eyebrow">{categories[work.type]}</div>
+      <h1>{work.title}</h1>
+      <p>{work.summary}</p>
+      <div class="work-actions">
+        {work.links.map(action => (
+          <WorkAction action={action} class={action.primary ? 'work-button work-button--primary' : 'work-button'}/>
+        ))}
+      </div>
+    </header>
+
+    <section class="work-section" aria-labelledby="work-metrics-title">
+      <h2 id="work-metrics-title">核心数据</h2>
+      <dl class="work-metrics">
+        {work.metrics.map(metric => (
+          <div><dt>{metric.label}</dt><dd>{metric.value}</dd></div>
+        ))}
+      </dl>
+    </section>
+
+    {work.playUrl && (
+      <a class="work-play" href={work.playUrl}>
+        <strong>进入在线试玩室</strong>
+        <span>立即开玩 →</span>
+      </a>
+    )}
+
+    <section class="work-section work-story" aria-labelledby="work-description-title">
+      <div class="work-description">
+        <h2 id="work-description-title">项目介绍</h2>
+        {work.description.map(paragraph => <p>{paragraph}</p>)}
+      </div>
+      <aside class="work-highlights" aria-labelledby="work-highlights-title">
+        <h2 id="work-highlights-title">核心看点</h2>
+        <ul>
+          {work.highlights.map((item, index) => (
+            <li>
+              <span class="meta">{String(index + 1).padStart(2, '0')}</span>
+              <span>{item}</span>
+            </li>
+          ))}
+        </ul>
+      </aside>
+    </section>
+
+    <div class:list={['work-gallery', work.images.length % 2 === 1 && 'work-gallery--lead']}>
+      {work.images.map((image, index) => (
+        <figure>
+          <a href={image} target="_blank" rel="noopener" aria-label={`在新窗口查看 ${work.title} 原图 ${index + 1}`}>
+            <img src={image} alt={`${work.title} · 作品图 ${index + 1}`} loading="lazy"/>
+          </a>
+          <figcaption>FIG. {String(index + 1).padStart(2, '0')} / {String(work.images.length).padStart(2, '0')}</figcaption>
+        </figure>
+      ))}
+    </div>
+
+    <nav class="work-adjacent" aria-label="相邻作品">
+      {previous && <a class="work-prev" href={`/works/${previous.id}/`}><small>← 上一件作品</small>{previous.title}</a>}
+      {next && <a class="work-next" href={`/works/${next.id}/`}><small>下一件作品 →</small>{next.title}</a>}
+    </nav>
+  </article>
+</Site>

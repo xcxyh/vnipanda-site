@@ -1,12 +1,71 @@
 ---
 import Site from '../../layouts/Site.astro';
-const game='/play/chroma-vortex/index.html';
+import { games } from '../../data/games';
+
+const defaultGame = games.cream;
 ---
-<Site bare title="在线试玩 · Chroma Vortex"><div class="playroom"><nav class="gamebar"><a href="/">← 皮克Pixel</a><a href="/works/">作品馆</a><strong>Chroma Vortex</strong><button id="fullscreen">全屏</button><a href={game} target="_blank" rel="noopener">新窗口 ↗</a></nav><iframe title="Chroma Vortex 湿颜料调色游戏" src={game} allowfullscreen></iframe></div></Site>
+<Site bare title="在线试玩">
+  <div class="playroom">
+    <nav class="gamebar" aria-label="试玩室控制栏">
+      <div class="gamebar-nav">
+        <a href="/">← 皮克Pixel</a>
+        <a href="/works/">作品馆</a>
+      </div>
+      <div class="game-tabs" role="group" aria-label="切换游戏">
+        {Object.values(games).map(game => (
+          <button type="button" data-game={game.id} data-preview={game.previewUrl} data-title={game.title}
+            aria-pressed={game.id === defaultGame.id} aria-controls="game-frame">《{game.title}》</button>
+        ))}
+      </div>
+      <div class="gamebar-actions">
+        <button type="button" id="fullscreen">全屏</button>
+        <a id="game-window" href={defaultGame.previewUrl} target="_blank" rel="noopener">新窗口打开 ↗</a>
+      </div>
+    </nav>
+    <iframe id="game-frame" title={defaultGame.title} allowfullscreen></iframe>
+  </div>
+</Site>
 <script>
-const room=document.querySelector<HTMLElement>('.playroom')!;
-const button=document.querySelector<HTMLButtonElement>('#fullscreen')!;
-if(!document.fullscreenEnabled)button.hidden=true;
-button.addEventListener('click',async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await room.requestFullscreen()}catch{button.title='浏览器未允许全屏，可在新窗口打开'}});
-document.addEventListener('fullscreenchange',()=>button.textContent=document.fullscreenElement?'退出全屏':'全屏');
+  const room = document.querySelector<HTMLElement>('.playroom')!;
+  const frame = document.querySelector<HTMLIFrameElement>('#game-frame')!;
+  const newWindow = document.querySelector<HTMLAnchorElement>('#game-window')!;
+  const tabs = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-game]'));
+
+  function selectGame(tab: HTMLButtonElement) {
+    const { preview, title } = tab.dataset;
+    if (!preview || !title) return;
+    frame.title = title;
+    if (frame.getAttribute('src') !== preview) frame.src = preview;
+    newWindow.href = preview;
+    for (const button of tabs) button.setAttribute('aria-pressed', String(button === tab));
+  }
+
+  const url = new URL(window.location.href);
+  selectGame(tabs.find(tab => tab.dataset.game === url.searchParams.get('game')) ?? tabs[0]);
+
+  for (const tab of tabs) {
+    tab.addEventListener('click', () => {
+      selectGame(tab);
+      const current = new URL(window.location.href);
+      current.searchParams.set('game', tab.dataset.game!);
+      history.replaceState(history.state, '', current);
+    });
+  }
+
+  const fullscreen = document.querySelector<HTMLButtonElement>('#fullscreen')!;
+  if (!document.fullscreenEnabled) {
+    fullscreen.disabled = true;
+    fullscreen.title = '此浏览器不支持网页全屏，可在新窗口打开';
+  }
+  fullscreen.addEventListener('click', async () => {
+    try {
+      if (document.fullscreenElement === room) await document.exitFullscreen();
+      else await room.requestFullscreen();
+    } catch {
+      fullscreen.title = '浏览器未允许全屏，可在新窗口打开';
+    }
+  });
+  document.addEventListener('fullscreenchange', () => {
+    fullscreen.textContent = document.fullscreenElement === room ? '退出全屏' : '全屏';
+  });
 </script>

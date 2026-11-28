@@ -1,0 +1,23 @@
+---
+import { socialProfiles } from '../data/site';
+---
+<div class="qr-grid">
+  {socialProfiles.map(profile => (
+    <article class="qr-card" id={`social-${profile.id}`}>
+      <div class="qr-head">
+        <h3>{profile.platform}</h3>
+        <span class="meta">{profile.handle}</span>
+      </div>
+      <a class="qr-frame" href={profile.href ?? profile.qr} target="_blank" rel="noopener" aria-label={`查看 ${profile.platform} 二维码或主页`}>
+        <img src={profile.qr} alt={`${profile.platform}账号二维码：${profile.handle}`} loading="lazy"/>
+      </a>
+      <p class="qr-note">{profile.note}</p>
+      <div class="qr-actions">
+        {profile.href && (
+          <a class="qr-link" href={profile.href} target="_blank" rel="noopener">{profile.linkLabel} ↗</a>
+        )}
+        <button class="copy-link" type="button" data-copy={profile.copyValue}>{profile.copyLabel}</button>
+      </div>
+    </article>
+  ))}
+</div>

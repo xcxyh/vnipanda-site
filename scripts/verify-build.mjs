@@ -10,18 +10,39 @@ async function built(path) {
   assert(info.isFile() && info.size > 0, "缺失或空文件：" + file);
 }
 
+const publicPages = ["index.html", "works/index.html", "about/index.html"];
 for (const page of [
-  "index.html",
-  "works/index.html",
+  ...publicPages,
   "play/index.html",
   "blog/index.html",
-  "about/index.html",
   "rss.xml",
   "404.html",
+  "favicon.svg",
   "img/WeChat.jpg",
+  "img/qr-douyin.jpg",
+  "img/qr-channels.jpg",
+  "img/qr-xiaohongshu.jpg",
   "sitemap-index.xml",
 ])
   await built(page);
+
+for (const page of publicPages) {
+  const html = await readFile(join("dist", page), "utf8");
+  assert.doesNotMatch(html, /douyin\.com\/search|fangdai-tracker|Chroma Vortex/i, "存在废弃的作品或平台入口：" + page);
+}
+
+for (const [path, size] of [
+  ["favicon-32x32.png", 32],
+  ["apple-touch-icon.png", 180],
+  ["img/icon.png", 256],
+]) {
+  await built(path);
+  const png = await readFile(join("dist", path));
+  assert.equal(png.subarray(0, 8).toString("hex"), "89504e470d0a1a0a", "图标不是 PNG：" + path);
+  assert.equal(png.toString("ascii", 12, 16), "IHDR", "图标缺少 PNG 文件头：" + path);
+  assert.equal(png.readUInt32BE(16), size, "图标宽度不符：" + path);
+  assert.equal(png.readUInt32BE(20), size, "图标高度不符：" + path);
+}
 
 const source = "src/content/blog";
 const articles = (await readdir(source)).filter((name) => name.endsWith(".md"));
@@ -41,26 +62,22 @@ for (const file of articles) {
 assert.equal(paths.size, 31, "历史文章数量异常");
 
 const works = await readFile("src/data/works.ts", "utf8");
+const workIds = Array.from(works.matchAll(/^\s+id: "([^"]+)",$/gm), ([, id]) => id);
+assert.deepEqual(workIds, ["revive", "cream", "codin", "absurd", "phonecase", "pipeline", "gallery"], "作品列表与顺序异常");
+for (const id of workIds) await built(join("works", id, "index.html"));
+
 const images = new Set(works.match(/\/images\/works\/[^'"\s]+/g));
 assert(images.size > 0, "找不到作品图片引用");
 for (const image of images) await built(image);
 
-const game = "play/chroma-vortex";
-for (const path of [
-  "index.html",
-  "js/game.js",
-  "css/game.css",
-  "assets/oil-dollop.css",
-])
-  await built(join(game, path));
 async function verifyGame(dir) {
-  for (const item of await readdir(join("public", dir), {
-    withFileTypes: true,
-  })) {
+  const originalItems = await readdir(join("public", dir), { withFileTypes: true });
+  const outputNames = await readdir(join("dist", dir));
+  assert.deepEqual(outputNames.sort(), originalItems.map(item => item.name).sort(), "游戏文件列表不符：" + dir);
+  for (const item of originalItems) {
     const path = join(dir, item.name);
     if (item.isDirectory()) await verifyGame(path);
     else {
-      await built(path);
       const [original, output] = await Promise.all(
         ["public", "dist"].map((root) => readFile(join(root, path))),
       );
@@ -68,7 +85,13 @@ async function verifyGame(dir) {
     }
   }
 }
-await verifyGame(game);
+
+const games = ["play/quan-jiao-jin-qu", "play/quan-ji-shang-qu"];
+for (const game of games) {
+  await built(join(game, "index.html"));
+  await verifyGame(game);
+}
+
 console.log(
-  `核心路由、${paths.size} 篇历史文章、${images.size} 张作品图片与完整小游戏均已通过校验。`,
+  `核心路由、${workIds.length} 件作品、${paths.size} 篇历史文章、${images.size} 张作品图片、站点图标与 ${games.length} 款小游戏均已通过校验。`,
 );
