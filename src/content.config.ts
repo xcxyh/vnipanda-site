@@ -3,7 +3,7 @@ import { glob } from "astro/loaders";
 
 export const collections = {
   blog: defineCollection({
-    loader: glob({ base: "./src/content/blog", pattern: "*.md" }),
+    loader: glob({ base: "./src/content/blog", pattern: "**/*.md" }),
     schema: z.object({
       title: z.string(),
       date: z.string().datetime({ offset: true }),

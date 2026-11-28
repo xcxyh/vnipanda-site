@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { readFile, readdir, stat } from "node:fs/promises";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 process.chdir(fileURLToPath(new URL("../", import.meta.url)));
@@ -44,11 +44,22 @@ for (const [path, size] of [
   assert.equal(png.readUInt32BE(20), size, "图标高度不符：" + path);
 }
 
+async function collectMarkdown(dir) {
+  const results = [];
+  for (const item of await readdir(dir, { withFileTypes: true })) {
+    const full = join(dir, item.name);
+    if (item.isDirectory()) results.push(...(await collectMarkdown(full)));
+    else if (item.isFile() && item.name.endsWith(".md")) results.push(full);
+  }
+  return results;
+}
+
 const source = "src/content/blog";
-const articles = (await readdir(source)).filter((name) => name.endsWith(".md"));
+const articles = await collectMarkdown(source);
 const paths = new Set();
+let blogImageRefs = 0;
 for (const file of articles) {
-  const md = await readFile(join(source, file), "utf8");
+  const md = await readFile(file, "utf8");
   const match = md
     .split(/^---\s*$/m)[1]
     ?.match(/^legacyPath:\s*("(?:[^"\\]|\\.)*")\s*$/m);
@@ -58,8 +69,21 @@ for (const file of articles) {
   assert(!paths.has(path), "重复路径：" + path);
   paths.add(path);
   await built(join(path, "index.html"));
+
+  for (const [, rawTarget] of md.matchAll(/!\[[^\]]*\]\(([^)]+)\)/g)) {
+    const target = rawTarget.trim();
+    assert(!target.includes("raw.githubusercontent.com"), `仍含外链图床：${file} -> ${target}`);
+    assert(!target.includes("cdn.jsdelivr.net"), `仍含外链图床：${file} -> ${target}`);
+    if (target.startsWith("./") || target.startsWith("../")) {
+      const localImg = join(dirname(file), decodeURIComponent(target));
+      const info = await stat(localImg);
+      assert(info.isFile() && info.size > 0, `缺失文章配图：${file} -> ${target}`);
+      blogImageRefs++;
+    }
+  }
 }
 assert(paths.size >= 31, "历史文章数量异常（不能少于 31 篇）");
+assert(blogImageRefs >= 150, "文章本地配图数量异常");
 
 const works = await readFile("src/data/works.ts", "utf8");
 const workIds = Array.from(works.matchAll(/^\s+id: "([^"]+)",$/gm), ([, id]) => id);
@@ -93,5 +117,5 @@ for (const game of games) {
 }
 
 console.log(
-  `核心路由、${workIds.length} 件作品、${paths.size} 篇历史文章、${images.size} 张作品图片、站点图标与 ${games.length} 款小游戏均已通过校验。`,
+  `核心路由、${workIds.length} 件作品、${paths.size} 篇历史文章（${blogImageRefs} 张本地配图）、${images.size} 张作品图片、站点图标与 ${games.length} 款小游戏均已通过校验。`,
 );

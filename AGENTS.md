@@ -5,7 +5,11 @@
 - 严禁破坏历史博客永久链接规则 `/:year/:month/:day/:legacySlug/`。
 - `public/play/quan-jiao-jin-qu/`（《全搅进去》）与 `public/play/quan-ji-shang-qu/`（《全挤上去》）是同步打包的静态小游戏产物，禁止修改包内文件。
 - 作品数据维护在 `src/data/works.ts`，每件作品有独立的 `/works/[id]/` 页面。两款游戏共用 `/play/?game=<游戏 ID>` 试玩室。
+- 博客文章统一采用独立文件夹结构 `src/content/blog/<slug>/index.md`，文章配图放在同目录并用相对路径 `![alt](./xxx.webp)` 引用；发文章前可运行 `npm run optimize-images` 压缩转 WebP。
 - 常用命令：
   - `npm run dev`：本地开发预览
   - `npm run build`：生产构建到 `dist/`
-  - `npm run verify`：构建并校验所有路由、历史文章链接、作品图片与小游戏资产完整性
+  - `npm run verify`：构建并校验所有路由、历史文章链接、本地文章配图、作品图片与小游戏资产完整性
+  - `npm run new-post -- "标题" [分类]`：快速创建新文章目录
+  - `npm run optimize-images`：默认压缩文章配图并转 WebP
+  - `npm run deploy`：本地一键校验并发布到线上

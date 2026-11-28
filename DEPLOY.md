@@ -54,46 +54,64 @@ npm run deploy
 
 ---
 
-## 三、后续写新文章的标准流程
+## 三、后续写新文章与配图的标准流程（方案 1）
 
-### 1. 在哪新建文章
-
-直接在 `src/content/blog/` 目录下新建一个 `.md` 文件即可，例如：
+全站所有文章统一采用 **「每篇文章一个独立文件夹 + 同目录相对路径放图」** 规范：
 
 ```text
-src/content/blog/2026-12-01-我的新文章.md
+src/content/blog/2026-12-01-文章标题/
+├── index.md
+├── cover.webp
+└── demo.webp
 ```
 
-### 2. 必填的 Frontmatter 模板
+### 1. 一键新建文章目录
 
-每篇文章开头必须包含以下字段（由 [src/content.config.ts](./src/content.config.ts) 强校验）：
-
-```markdown
----
-title: "文章标题"
-date: "2026-12-01T12:00:00+08:00"
-legacySlug: "文章URL短名"
-legacyPath: "2026/12/01/文章URL短名"
-category: "AI 与工程"
-description: "一句话摘要，用于博客列表搜索与页面 SEO"
-tags:
-  - "AI"
-  - "复盘"
----
-正文直接写标准 Markdown，支持 GFM 表格、代码块语法高亮与图片。
+```bash
+npm run new-post -- "文章标题" "AI 与工程"
 ```
+
+脚本会自动创建 `src/content/blog/YYYY-MM-DD-文章标题/index.md` 并生成完整 frontmatter（带 `+08:00` 时间、`legacySlug` 和 `legacyPath`）。
 
 - `legacyPath` 决定文章最终 URL：`https://vnipanda.xyz/<legacyPath>/`。**历史已发布文章切勿修改 `legacyPath`**，以免外部链接 404。
 - 常用分类参考：`AI 与工程`、`随笔`、`Android`、`C++`、`工具`。
-- 文章里放本地图片时，存入 `public/images/blog/`，正文用 `![说明](/images/blog/xxx.jpg)` 引用即可。
+
+### 2. 文章配图与一键压缩
+
+写作时把截图直接放进当前文章文件夹（在 VS Code / Typora / Obsidian 里可直接粘贴预览），正文用标准 Markdown 相对路径引用：
+
+```markdown
+![架构示意图](./demo.png)
+```
+
+> 请使用标准 Markdown 图片语法 `![说明](./xxx.png)`，避免手写原始 HTML `<img src="./...">`，确保 Astro 完整接管打包与优化。
+
+发布前运行默认图片压缩脚本：
+
+```bash
+# 压缩所有文章配图：自动限制最长边 1600px、转为 WebP（quality 82），并自动同步改写同目录 index.md 里的引用
+npm run optimize-images
+
+# 仅压缩刚写的那一篇
+npm run optimize-images -- src/content/blog/2026-12-01-文章标题
+
+# 若要压缩 public/images/works/ 下的作品封面且保留原扩展名：
+npm run optimize-images -- --in-place public/images/works
+```
+
+（`.gif` 动图与 `.svg` 矢量图会被自动跳过原样保留；构建时 Astro 还会自动补充图片尺寸并生成带 hash 的强缓存产物，直接走自有服务器秒开，永不依赖海外图床。）
 
 ### 3. 本地预览 → 提交推送自动上线
 
 ```bash
-# 1. 本地预览检查排版与目录（浏览器打开 http://127.0.0.1:4321）
+# 1. 本地预览检查排版与配图（浏览器打开 http://127.0.0.1:4321）
 npm run dev
 
-# 2. 推送到 main，GitHub Actions 自动校验并发布到 https://vnipanda.xyz/
+# 2. 压缩新文章图片并校验构建
+npm run optimize-images
+npm run verify
+
+# 3. 推送到 main，GitHub Actions 自动校验并发布到 https://vnipanda.xyz/
 git add -A
 git commit -m "post: 新增《文章标题》"
 git push origin main
