@@ -47,7 +47,7 @@ npm run deploy
 等价于 `bash scripts/deploy.sh`。脚本会自动执行三步：
 1. **类型检查**：`npm run check`（`astro check`）；
 2. **构建与全量校验**：`npm run verify`（`astro build` + `scripts/verify-build.mjs`，核对所有核心路由、全部历史文章链接、作品详情页、图片、Favicon、二维码与两款小游戏资产）；
-3. **原子上线与公网自检**：调用 `scripts/deploy-aliyun.sh deploy` 将 `dist/` 打包上传至同分区临时目录，保留线上 `.well-known` 和 `.user.ini`，通过 Linux `renameat2(RENAME_EXCHANGE)` 瞬间交换目录，再通过 HTTPS 逐字节校验首页、归档、作品页与小游戏入口。任一校验失败会自动换回旧版。
+3. **增量同步与原子上线**：调用 `scripts/deploy-aliyun.sh deploy`，优先使用 `rsync --checksum --link-dest` 仅增量传输变更文件（未改动的图片与游戏资产在同分区直接硬链接复用，不重复上传也不多占磁盘；若缺少 `rsync` 则自动回退 `tar`），保留线上 `.well-known` 和 `.user.ini`，通过 Linux `renameat2(RENAME_EXCHANGE)` 瞬间交换目录，再通过 HTTPS 逐字节校验首页、归档、作品页与小游戏入口。任一校验失败会自动换回旧版。
 
 > 跳过类型检查提速发布：`bash scripts/deploy.sh --skip-check`。
 > 临时覆盖环境变量：`DEPLOY_HOST=<host> DEPLOY_WEBROOT=<webroot> SSH_KEY=<key.pem> npm run deploy`。

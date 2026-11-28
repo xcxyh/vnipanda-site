@@ -36,6 +36,25 @@ target="${user}@${host}"
 ssh_args=(-o BatchMode=yes)
 if [[ -n ${SSH_KEY:-} ]]; then ssh_args+=(-i "$SSH_KEY"); fi
 
+upload_release() {
+  local slot=$1
+  if command -v rsync >/dev/null 2>&1 && ssh "${ssh_args[@]}" "$target" 'command -v rsync >/dev/null 2>&1'; then
+    local ssh_cmd="ssh -o BatchMode=yes"
+    if [[ -n ${SSH_KEY:-} ]]; then
+      ssh_cmd+=" -i $(printf '%q' "$SSH_KEY")"
+    fi
+    echo "使用增量 rsync (--checksum --link-dest) 同步变更文件..."
+    rsync -az --checksum --no-owner --no-group --chmod=D755,F644 --stats \
+      --link-dest="$webroot" \
+      -e "$ssh_cmd" \
+      dist/ "${target}:${slot}/"
+    ssh "${ssh_args[@]}" "$target" "chmod 755 '$slot'"
+  else
+    echo "未检测到 rsync，回退使用 tar 全量上传..."
+    COPYFILE_DISABLE=1 tar -C dist -czf - . | ssh "${ssh_args[@]}" "$target" "tar --no-same-owner -xzf - -C '$slot' && chmod 755 '$slot'"
+  fi
+}
+
 mode=${1:-deploy}
 case "$mode" in
   deploy)
@@ -44,7 +63,7 @@ case "$mode" in
     # 在同一文件系统父目录下创建临时目录，原子交换后即成为上一版备份
     slot=$(ssh "${ssh_args[@]}" "$target" "mktemp -d '${webroot_parent}/.site-release.XXXXXXXX'")
     [[ "$slot" =~ ^${webroot_parent}/\.(site|hexo)-release\.[a-zA-Z0-9]{8}$ ]]
-    COPYFILE_DISABLE=1 tar -C dist -czf - . | ssh "${ssh_args[@]}" "$target" "tar --no-same-owner -xzf - -C '$slot' && chmod 755 '$slot'"
+    upload_release "$slot"
     ;;
   rollback)
     [[ $# == 2 && "$2" =~ ^${webroot_parent}/\.(site|hexo)-release\.[a-zA-Z0-9]{8}$ ]] || { echo '需要完整的备份目录路径' >&2; exit 2; }
