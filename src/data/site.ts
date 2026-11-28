@@ -1,7 +1,7 @@
 export const site = {
   name: "皮克Pixel",
   description:
-    "皮克Pixel 的个人创作目录。用 AI 拍短片，写代码做工具，也做能玩的小游戏。",
+    "皮克Pixel 的个人创作目录。Agent 工程师，以前写客户端；业余做视频、自媒体与副业探索，收着拍过的片、做过的小东西和一路写下的手记。",
   douyin: "https://v.douyin.com/OFeOuwoQBQc/",
   douyinId: "neo10084",
   channelsName: "皮克Pixel",

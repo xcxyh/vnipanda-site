@@ -6,36 +6,43 @@ import { site } from '../../data/site';
 <Site title="关于皮克Pixel">
   <article class="reading">
     <header class="pagehead">
-      <div class="eyebrow">03 / ABOUT THE CREATOR</div>
+      <div class="eyebrow">03 / ABOUT</div>
       <h1>关于皮克Pixel</h1>
-      <p>工程师、AI 短片导演、独立小游戏玩家。</p>
     </header>
     <section class="prose">
+      <h2>我是谁</h2>
+      <p>我是皮克Pixel。</p>
+      <p>下班之后开始试着做视频创作者、折腾自己的自媒体账号，也在一步步探索副业。</p>
+      <p>这个网站算是我自己的个人档案库——收着我拍过的片、顺手做出来能玩能用的小东西，也记下在工程、AI、工作和生活里的一些真实想法。</p>
+
       <h2>我在做什么</h2>
-      <p>我用 AI 拍当代人的荒诞现实，也喜欢把手边的想法写成能用、能玩的东西。科幻短剧《复活者计划》从一个问题开始：当 AI 建好完美世界，它们还敢把人类请回来吗？</p>
-      <p>《全搅进去》把搅奶油的手感装进小红书笔记，《全挤上去》让你用奶油胶和树脂配件 DIY 手机壳。写工具时，我用 Nano Codin 探索编码助手的最小循环。</p>
-      <a href="/works/">翻阅作品馆 →</a>
-      <h2>常用工具</h2>
-      <p>TypeScript、Three.js 和 Canvas 用来做交互。Codex、Remotion 与 IndexTTS 2.5 MLX 串起讲解视频的脚本、渲染和本地配音。</p>
+      <p>目前业余折腾的事大概分成两条线：</p>
+      <ul>
+        <li><strong>视频与自媒体</strong>：在抖音、视频号、小红书持续更新，用 AI 拍轻科幻短剧（《复活者计划》）和调侃当代职场与 AI 日常的荒诞短片，也会把拍片踩过的坑整理成分享；偶尔顺手做点零门槛解压小游戏（《全搅进去》《全挤上去》）发出来给大家玩。</li>
+        <li><strong>工程与小工具</strong>：顺着本行折腾 Agent 和效率工具，比如开源的终端 Coding Agent <code>Nano Codin</code>、自托管的模板画廊 <code>Nano Gallery</code>，还有把脚本、配音和画面串起来的自动化讲解视频流水线，顺带把过程写成文章留档。</li>
+      </ul>
+      <p><a href="/works/">翻阅作品馆 →</a>　<a href="/blog/">看看文章归档 →</a></p>
+
+      <h2>想做什么</h2>
+      <ul>
+        <li><strong>做出有辨识度的视频内容</strong>：不只蹭新工具热度，而是继续打磨选题、故事和表达，长期做下去；</li>
+        <li><strong>跑通从想法到副业的闭环</strong>：不管是内容变现、互动小游戏，还是解决具体痛点的小工具，都想亲手走完「做出来 → 找到用户 → 拿到正反馈」这一整圈；</li>
+        <li><strong>持续记录与复盘</strong>：做对的、做砸的都摊开写下来，既帮自己理清思路，也认识更多同频的人。</li>
+      </ul>
+
+      <h2>常用 AI 工具</h2>
+      <p>现在不管是写代码、拍短片还是日常折腾，基本就这几个：</p>
+      <ul>
+        <li><strong>对话、思考与多模态</strong>：Gemini、GPT、Claude</li>
+        <li><strong>生图与视频创作</strong>：Midjourney（MJ）、即梦、小云雀</li>
+        <li><strong>AI 编程与 Agent 开发</strong>：Codex、Antigravity、ClaudeCode</li>
+      </ul>
+      <p>工具更新迭代很快，我思考的更多的还是怎么围绕这些构建真实的工作流程。</p>
+
       <h2>找到我</h2>
     </section>
     <SocialCards/>
     <dl class="contacts">
-      <div>
-        <dt>抖音</dt>
-        <dd>
-          <a href={site.douyin} target="_blank" rel="noopener">@皮克Pixel · 抖音号 {site.douyinId} ↗</a>
-          <button class="copy-link" type="button" data-copy={site.douyinId}>复制抖音号</button>
-        </dd>
-      </div>
-      <div>
-        <dt>视频号</dt>
-        <dd>
-          <span>@{site.channelsName} · ID {site.channelsId}</span>
-          <button class="copy-link" type="button" data-copy={site.channelsName}>复制名称搜索</button>
-        </dd>
-      </div>
-      <div><dt>小红书</dt><dd><a href={site.red} target="_blank" rel="noopener">@皮克Pixel · 小红书号 {site.redId} ↗</a></dd></div>
       <div><dt>GitHub</dt><dd><a href={site.github} target="_blank" rel="noopener">@xcxyh ↗</a></dd></div>
       <div><dt>邮箱</dt><dd><a href="mailto:window3cc@qq.com">window3cc@qq.com</a></dd></div>
       <div>
