@@ -26,7 +26,7 @@
   5. **下一步怎么玩**：保留哪些方向、砍掉哪些、顺带提一嘴正在试的 4K 全景短片和 TikTok 出海。
 - **本地素材源**：
   - 数据：[douyin-data-snapshot-2026-11-28.md](./douyin-data-snapshot-2026-11-28.md)
-  - 复盘与决策：[双作品传播复盘](/Users/xiongmac/code/从0到1做短剧/research/双作品传播复盘-2026-08-22.md)、[决策日志](/Users/xiongmac/code/从0到1做短剧/decisions/决策日志.md)
+  - 复盘与决策：[双作品传播复盘](~/code/从0到1做短剧/research/双作品传播复盘-2026-08-22.md)、[决策日志](~/code/从0到1做短剧/decisions/决策日志.md)
 - **开写前可补**：4 个月花掉的大概算力/会员费用、TikTok 英文版《RE:VIVE》实测情况（如已发）。
 
 ---
@@ -47,10 +47,10 @@
      - 评论区抓出平板和荣耀老内核绿屏 Bug，连夜修好顺手塞进观众许愿的「巧克力香蕉」；
      - 做「一键生成甜品出杯小票图晒评论区」的裂变机制，连踩晒评论路由坑；
      - 运营避坑：改版笔记标题绝不写“绿屏/修 Bug”等数码词，锁死女性解压甜品大盘流量。
-  5. **顺手做的开源工程版**：[Chroma Vortex](/Users/xiongmac/code/chroma-vortex/README.md)（湿颜料 RYB + Three.js + Playwright 自动化验收）。
+  5. **顺手做的开源工程版**：[Chroma Vortex](~/code/chroma-vortex/README.md)（湿颜料 RYB + Three.js + Playwright 自动化验收）。
 - **本地素材源**：
-  - [全搅进去-完整项目](/Users/xiongmac/code/全搅进去-完整项目)（宣传文案、封面、版本包）
-  - [chroma-vortex](/Users/xiongmac/code/chroma-vortex/CHANGELOG.md)
+  - [全搅进去-完整项目](~/code/全搅进去-完整项目)（宣传文案、封面、版本包）
+  - [chroma-vortex](~/code/chroma-vortex/CHANGELOG.md)
 - **开写前可补**：小红书上线后的游玩人数、笔记曝光/点赞/评论区晒图截图。
 
 ---
@@ -62,10 +62,10 @@
 - **建议大纲**：
   1. **痛点**：做完短片想发 AI 创作经验分享，每次写稿、录旁白、剪辑、对齐字幕太耗精力。
   2. **核心工具链拆解**：
-     - **竖屏深色手绘无限画布生成器**（[小红书AI创作分享](/Users/xiongmac/code/小红书AI创作分享/README.md)）：我只写 `topic.md` 和 `my-ideas.md`，Codex 自动走完「写口播稿 → 排分镜 JSON → 配音 → Remotion 渲染 → 抽帧自检」，已产出 4 集；
-     - **本地音色工作室**（[本地音色工作室](/Users/xiongmac/code/本地音色工作室/README.md)）：Apple Silicon 本机跑 `IndexTTS 2.5 MLX` 离线零样本克隆（顺带吐槽“克隆自己声音听着太丧 → 重录调 1.2 倍速 → 最后改用解说小帅”的踩坑）；
-     - **AI 短片多 Skill 分工**（[AI短片](/Users/xiongmac/code/AI短片/README.md)）：导演顾问、四宫格角色卡、Seedance 逐镜 CLIP、Midjourney 定调各司其职。
-  3. **彩蛋：连国庆旅行 Vlog 都是写代码剪的**：[拐进川西](/Users/xiongmac/code/从0到1做短剧/projects/015-川西四人行vlog/PROJECT.md)，本地脚本 + FFmpeg + HyperFrames 从 1,260 个素材/264 组实况里自动整理成片。
+     - **竖屏深色手绘无限画布生成器**（[小红书AI创作分享](~/code/小红书AI创作分享/README.md)）：我只写 `topic.md` 和 `my-ideas.md`，Codex 自动走完「写口播稿 → 排分镜 JSON → 配音 → Remotion 渲染 → 抽帧自检」，已产出 4 集；
+     - **本地音色工作室**（[本地音色工作室](~/code/本地音色工作室/README.md)）：Apple Silicon 本机跑 `IndexTTS 2.5 MLX` 离线零样本克隆（顺带吐槽“克隆自己声音听着太丧 → 重录调 1.2 倍速 → 最后改用解说小帅”的踩坑）；
+     - **AI 短片多 Skill 分工**（[AI短片](~/code/AI短片/README.md)）：导演顾问、四宫格角色卡、Seedance 逐镜 CLIP、Midjourney 定调各司其职。
+  3. **彩蛋：连国庆旅行 Vlog 都是写代码剪的**：[拐进川西](~/code/从0到1做短剧/projects/015-川西四人行vlog/PROJECT.md)，本地脚本 + FFmpeg + HyperFrames 从 1,260 个素材/264 组实况里自动整理成片。
   4. **边界与反思**：哪些环节适合全自动，哪些环节（审美定调、镜头节奏、最终验收）还是得人来拍板。
 - **开写前可补**：手动做一条 vs 跑流水线做一条的耗时对比；贴 1–2 张 `contact.png` 抽帧图或流程图。
 
@@ -74,13 +74,13 @@
 ### 选题 4｜AI 视频创作实操避坑指南（一鱼两吃：4 集视频改写深度图文）
 - **拟定标题**：《拍了十几部 AI 短片后，我总结的 4 个防翻车方法（角色、画风、质感、分镜）》
 - **分类 / 标签**：`教程` / `AI视频`、`AI生图`、`Prompt`、`分镜`
-- **核心立意**：把 [小红书AI创作分享](/Users/xiongmac/code/小红书AI创作分享) 已打磨好的 4 集干货整合成一篇可收藏的图文手册，不空谈参数，全用真实对比图说话。
+- **核心立意**：把 [小红书AI创作分享](~/code/小红书AI创作分享) 已打磨好的 4 集干货整合成一篇可收藏的图文手册，不空谈参数，全用真实对比图说话。
 - **建议大纲**：
   1. **角色总崩脸怎么治**：三视图与面部特写 + 去头全身参考 + 高清基准图 + 角色描述卡（拿时霁角色卡举例）。
   2. **怎么画出自己的风格**：别再堆“电影感、高清”形容词，先定调再锁情绪板/风格参考（雨夜电话亭 → 饺子店 → 吃面人）。
   3. **角色去塑料感四步法**：从同一张基准图出发，按「改脸 → 改衣料 → 改动作 → 融进环境光」逐项改、逐张对照（夜班面馆厨师案例）。
   4. **5 秒镜头怎么拍出电影感**：拆解《荒岛快递王》海子醒来那一镜——先定镜头任务、参考图各管各的、给光源找出处、用前景水波挡脸制造揭示感。
-- **本地素材源**：[小红书AI创作分享/work/](/Users/xiongmac/code/小红书AI创作分享/work) 里的 4 集脚本和前后对比图。
+- **本地素材源**：[小红书AI创作分享/work/](~/code/小红书AI创作分享/work) 里的 4 集脚本和前后对比图。
 
 ---
 
@@ -100,12 +100,12 @@
 
 ### 备选 A｜Nano Codin v0.2.1 架构演进
 - **拟定标题**：《我把 Nano Codin 里的 LangGraph 拆掉了：v0.2.1 回归极简循环的复盘》
-- **素材源**：[nanoCodin/CHANGELOG.md](/Users/xiongmac/code/nanoCodin/CHANGELOG.md)、[docs/ARCHITECTURE.md](/Users/xiongmac/code/nanoCodin/docs/ARCHITECTURE.md)
+- **素材源**：[nanoCodin/CHANGELOG.md](~/code/nanoCodin/CHANGELOG.md)、[docs/ARCHITECTURE.md](~/code/nanoCodin/docs/ARCHITECTURE.md)
 - **看点**：接上 3 月写过的 Nano Codin 原文；拆掉图编排回归一个 async loop、引入 append-only JSONL 崩溃容错日志、重做官网。
 
 ### 备选 B｜AI 生图站脱离云端 Supabase 迁回阿里云自托管
 - **拟定标题**：《为了省心和可控，我把 AI 生图站从 Supabase 迁回了阿里云自托管》
-- **素材源**：[nano-gallery](/Users/xiongmac/code/nano-gallery)、[aliyun-ops/README.md](/Users/xiongmac/code/aliyun-ops/README.md)
+- **素材源**：[nano-gallery](~/code/nano-gallery)、[aliyun-ops/README.md](~/code/aliyun-ops/README.md)
 - **看点**：保留 Supabase SDK 协议兼容的同时把数据库/认证/存储迁到自有服务器，并用一套 `aliyun-ops` 统一管博客、房贷账本、Nano Gallery、Nano Codin 四个站点。
 
 ---
