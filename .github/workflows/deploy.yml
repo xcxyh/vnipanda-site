@@ -1,9 +1,11 @@
 name: Deploy to Aliyun
 
 on:
-  push:
-    branches:
-      - main
+  # 已屏蔽 push 自动发布，避免 GitHub Actions 海外动态 IP 触发阿里云异地登录告警；
+  # 日常请在本机执行 `npm run deploy` 发布，仅在需要时于 GitHub Actions 页面手动触发。
+  # push:
+  #   branches:
+  #     - main
   workflow_dispatch:
 
 concurrency:
@@ -11,11 +13,8 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  build:
-    name: Build and verify
+  deploy:
     runs-on: ubuntu-latest
-    permissions:
-      contents: write
     env:
       ASTRO_TELEMETRY_DISABLED: "1"
     steps:
@@ -36,42 +35,31 @@ jobs:
           npm run check
           npm run verify
 
-      - name: Publish dist snapshot to deploy-dist branch
+      - name: Prepare SSH key and known_hosts
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          rm -rf /tmp/deploy-stage
-          mkdir -p /tmp/deploy-stage
-          tar -C dist -czf /tmp/deploy-stage/site-dist.tar.gz .
-          cp scripts/deploy-local-release.sh /tmp/deploy-stage/deploy-local-release.sh
-          chmod +x /tmp/deploy-stage/deploy-local-release.sh
-
-          cd /tmp/deploy-stage
-          git init -b deploy-dist
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add site-dist.tar.gz deploy-local-release.sh
-          git commit -m "deploy: snapshot from ${GITHUB_SHA::7}"
-          git remote add origin "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
-          git push --force origin deploy-dist
-
-  deploy:
-    name: Atomic deploy on Aliyun runner
-    needs: build
-    runs-on: [self-hosted, linux]
-    steps:
-      - name: Checkout deploy-dist snapshot
-        uses: actions/checkout@v4
-        with:
-          ref: deploy-dist
-          fetch-depth: 1
-
-      - name: Deploy atomically on local host
-        env:
+          ALIYUN_SSH_KEY: ${{ secrets.ALIYUN_SSH_KEY }}
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
           DEPLOY_WEBROOT: ${{ secrets.DEPLOY_WEBROOT }}
         run: |
-          if [[ -z "$DEPLOY_WEBROOT" ]]; then
-            echo "错误：请在 GitHub Secrets 配置 DEPLOY_WEBROOT" >&2
+          if [[ -z "$ALIYUN_SSH_KEY" || -z "$DEPLOY_HOST" || -z "$DEPLOY_WEBROOT" ]]; then
+            echo "错误：请在 GitHub Secrets 配置 ALIYUN_SSH_KEY、DEPLOY_HOST、DEPLOY_WEBROOT" >&2
             exit 1
           fi
-          bash ./deploy-local-release.sh deploy ./site-dist.tar.gz
+          mkdir -p "$HOME/.ssh"
+          chmod 700 "$HOME/.ssh"
+          printf '%s\n' "$ALIYUN_SSH_KEY" > "$HOME/.ssh/aliyun_deploy.pem"
+          chmod 600 "$HOME/.ssh/aliyun_deploy.pem"
+          ssh-keyscan -H "$DEPLOY_HOST" >> "$HOME/.ssh/known_hosts"
+          chmod 644 "$HOME/.ssh/known_hosts"
+
+      - name: Deploy atomically to server
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER || 'root' }}
+          DEPLOY_WEBROOT: ${{ secrets.DEPLOY_WEBROOT }}
+          SSH_KEY: /home/runner/.ssh/aliyun_deploy.pem
+        run: bash scripts/deploy-aliyun.sh deploy
+
+      - name: Clean up SSH key
+        if: always()
+        run: rm -f "$HOME/.ssh/aliyun_deploy.pem"
