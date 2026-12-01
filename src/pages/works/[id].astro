@@ -1,6 +1,7 @@
 ---
 import Site from '../../layouts/Site.astro';
 import WorkAction from '../../components/WorkAction.astro';
+import { workJsonLd } from '../../data/seo';
 import { categories, works, type Work } from '../../data/works';
 
 export function getStaticPaths() {
@@ -13,7 +14,7 @@ export function getStaticPaths() {
 interface Props { work: Work; previous?: Work; next?: Work }
 const { work, previous, next } = Astro.props;
 ---
-<Site title={work.title} description={work.summary}>
+<Site title={work.title} description={work.summary} ogImage={work.images[0]} jsonLd={workJsonLd(work)}>
   <article class="work-detail">
     <header class="pagehead work-head">
       <a class="back" href="/works/">← 作品馆</a>

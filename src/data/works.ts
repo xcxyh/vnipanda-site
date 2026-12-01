@@ -1,5 +1,5 @@
 import { games } from "./games";
-import { gameRepository, site } from "./site";
+import { codeRepositories, gameRepository, site } from "./site";
 
 export const categories = {
   video: "AI 短片",
@@ -137,7 +137,7 @@ export const works: Work[] = [
     ],
     links: [
       { label: "项目官网", href: "https://nano-codin.vnipanda.xyz/", primary: true },
-      { label: "GitHub", href: "https://github.com/xcxyh/nanoCodin" },
+      { label: "GitHub", href: codeRepositories["Nano Codin"] },
       { label: "阅读开发手记", href: "/2026/03/22/我做了一个自己的-Coding-Agent-CLI：nano-codin/" },
     ],
   },
@@ -268,7 +268,7 @@ export const works: Work[] = [
     ],
     links: [
       { label: "打开画廊", href: "https://nano-gallery.vnipanda.xyz/", primary: true },
-      { label: "GitHub", href: "https://github.com/xcxyh/nano-gallery" },
+      { label: "GitHub", href: codeRepositories["Nano Gallery"] },
     ],
   },
 ];

@@ -12,6 +12,16 @@ export const site = {
   icp: "粤ICP备2025490691号",
   icpUrl: "https://beian.miit.gov.cn/",
 };
+
+export const creator = {
+  alternateName: ["Pixel", "xcxyh", "vnipanda"],
+  jobTitle: "Agent 工程师、AI 视频创作者",
+  description:
+    "皮克Pixel 是一名曾做客户端开发的 Agent 工程师。业余创作 AI 科幻短剧和现实荒诞短片，开发浏览器小游戏与开源工具，并记录工程、AI 创作与生活实践。",
+  knowsAbout: ["Agent 工程", "客户端开发", "AI 短片创作", "网页小游戏开发", "视频制作自动化"],
+  email: "window3cc@qq.com",
+};
+
 export const platforms = [
   ["抖音", site.douyin],
   ["小红书", site.red],
@@ -19,6 +29,11 @@ export const platforms = [
   ["RSS", "/rss.xml"],
 ];
 export const gameRepository = "https://github.com/xcxyh/chroma-vortex";
+export const codeRepositories = {
+  "Nano Codin": "https://github.com/xcxyh/nanoCodin",
+  "Nano Gallery": "https://github.com/xcxyh/nano-gallery",
+  "chroma-vortex": gameRepository,
+};
 export const projects = [
   ["Nano Codin", "https://nano-codin.vnipanda.xyz/"],
   ["Nano Gallery", "https://nano-gallery.vnipanda.xyz/"],

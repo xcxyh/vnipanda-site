@@ -1,7 +1,7 @@
 import rss from "@astrojs/rss";
 import type { APIContext } from "astro";
 import { postsByDate, postUrl } from "../data/blog";
-import { site } from "../data/site";
+import { creator, site } from "../data/site";
 export async function GET(context: APIContext) {
   return rss({
     title: site.name,
@@ -12,7 +12,8 @@ export async function GET(context: APIContext) {
       description: p.data.description,
       link: postUrl(p),
       pubDate: new Date(p.data.date),
-      categories: [p.data.category],
+      author: `${creator.email} (${site.name})`,
+      categories: [...new Set([p.data.category, ...p.data.tags])],
     })),
     customData: "<language>zh-CN</language>",
   });

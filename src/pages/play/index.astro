@@ -1,10 +1,12 @@
 ---
 import Site from '../../layouts/Site.astro';
 import { games } from '../../data/games';
+import { playJsonLd, seoPages } from '../../data/seo';
 
 const defaultGame = games.cream;
+const { name, description } = seoPages.play;
 ---
-<Site bare title="在线试玩">
+<Site bare title={name} description={description} jsonLd={playJsonLd()}>
   <div class="playroom">
     <nav class="gamebar" aria-label="试玩室控制栏">
       <div class="gamebar-nav">

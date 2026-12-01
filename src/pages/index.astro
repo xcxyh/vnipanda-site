@@ -5,10 +5,11 @@ import PlayGuide from '../components/PlayGuide.astro';
 import PostRow from '../components/PostRow.astro';
 import SocialCards from '../components/SocialCards.astro';
 import { postsByDate } from '../data/blog';
-import { creatorStats, platforms } from '../data/site';
+import { homeJsonLd } from '../data/seo';
+import { creatorStats, platforms, site } from '../data/site';
 const posts = await postsByDate();
 ---
-<Site><section class="hero"><div><div class="eyebrow"><i></i> CREATOR INDEX <b>/</b> VOL. 01</div>
+<Site description={site.description} jsonLd={homeJsonLd()}><section class="hero"><div><div class="eyebrow"><i></i> CREATOR INDEX <b>/</b> VOL. 01</div>
 <h1>你好，我是<span>皮克Pixel</span>。</h1>
 <p>目前日常做做AI视频、搞搞自媒体，也在探索副业。<br class="desktop"/>这里收着我拍的片、做的小东西，和一路写下的手记。</p>
 <div class="social">

@@ -1,9 +1,11 @@
 ---
 import Site from '../../layouts/Site.astro';
 import SocialCards from '../../components/SocialCards.astro';
-import { site } from '../../data/site';
+import { aboutJsonLd, seoPages } from '../../data/seo';
+import { creator, site } from '../../data/site';
+const { name, description } = seoPages.about;
 ---
-<Site title="关于皮克Pixel">
+<Site title={name} description={description} jsonLd={aboutJsonLd()}>
   <article class="reading">
     <header class="pagehead">
       <div class="eyebrow">03 / ABOUT</div>
@@ -44,7 +46,7 @@ import { site } from '../../data/site';
     <SocialCards/>
     <dl class="contacts">
       <div><dt>GitHub</dt><dd><a href={site.github} target="_blank" rel="noopener">@xcxyh ↗</a></dd></div>
-      <div><dt>邮箱</dt><dd><a href="mailto:window3cc@qq.com">window3cc@qq.com</a></dd></div>
+      <div><dt>邮箱</dt><dd><a href={`mailto:${creator.email}`}>{creator.email}</a></dd></div>
       <div>
         <dt>微信</dt>
         <dd><details><summary>xc136290681 · 展开二维码</summary><img width="200" src="/img/WeChat.jpg" alt="皮克Pixel 微信联系二维码" loading="lazy"/></details></dd>

@@ -6,7 +6,15 @@ export default defineConfig({
   site: "https://vnipanda.xyz",
   output: "static",
   trailingSlash: "ignore",
-  integrations: [sitemap()],
+  integrations: [
+    sitemap({
+      filter(url) {
+        const path = new URL(url).pathname.replace(/\/$/, "");
+        return !["/404", "/404.html", "/play/quan-jiao-jin-qu", "/play/quan-ji-shang-qu"]
+          .some((excluded) => path === excluded || path.startsWith(excluded + "/"));
+      },
+    }),
+  ],
   vite: { plugins: [tailwind()] },
   markdown: {
     shikiConfig: {

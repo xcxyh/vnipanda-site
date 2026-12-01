@@ -3,6 +3,7 @@ import { render } from 'astro:content';
 import Site from '../layouts/Site.astro';
 import TocLinks from '../components/TocLinks.astro';
 import { postsByDate, postUrl, reading } from '../data/blog';
+import { postJsonLd } from '../data/seo';
 export async function getStaticPaths(){
  const posts=await postsByDate();
  return posts.map((post,i)=>({params:{slug:post.data.legacyPath},props:{post,older:posts[i+1],newer:posts[i-1]}}));
@@ -13,13 +14,25 @@ const {Content,headings}=await render(post);
 const stats=reading(post);
 const hasToc = headings.length > 0;
 ---
-<Site title={d.title} description={d.description}>
+<Site
+  title={d.title}
+  description={d.description}
+  ogType="article"
+  publishedTime={d.date}
+  modifiedTime={d.updated ?? d.date}
+  tags={d.tags}
+  jsonLd={postJsonLd(post)}
+>
   <article class:list={['reading', hasToc && 'reading--with-toc']}>
     <header class="pagehead">
       <a class="back" href="/blog/">← 文章归档</a>
-      <div class="eyebrow">{d.date.slice(0, 10)} / {d.category}</div>
+      <div class="eyebrow"><time datetime={d.date}>{d.date.slice(0, 10)}</time> / {d.category}</div>
       <h1>{d.title}</h1>
-      <div class="meta">{stats.words.toLocaleString('zh-CN')} 字 · 约 {stats.minutes} 分钟　{d.tags.map(tag => '#' + tag).join(' ')}</div>
+      <div class="meta">
+        <a href="/about/" rel="author">皮克Pixel</a>
+        {d.updated && <> · 更新于 <time datetime={d.updated}>{d.updated.slice(0, 10)}</time></>}
+        {' · '}{stats.words.toLocaleString('zh-CN')} 字 · 约 {stats.minutes} 分钟　{d.tags.map(tag => '#' + tag).join(' ')}
+      </div>
     </header>
     {hasToc && (
       <>

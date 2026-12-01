@@ -2,9 +2,11 @@
 import Site from '../../layouts/Site.astro';
 import Catalog from '../../components/Catalog.astro';
 import PlayGuide from '../../components/PlayGuide.astro';
+import { seoPages, worksJsonLd } from '../../data/seo';
 import { works } from '../../data/works';
+const { name, description } = seoPages.works;
 ---
-<Site title="作品馆">
+<Site title={name} description={description} jsonLd={worksJsonLd()}>
   <header class="pagehead">
     <div class="eyebrow">01 / WORKS INDEX</div>
     <h1>作品馆</h1>
