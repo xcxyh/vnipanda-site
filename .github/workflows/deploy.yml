@@ -14,6 +14,8 @@ jobs:
   build:
     name: Build and verify
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     env:
       ASTRO_TELEMETRY_DISABLED: "1"
     steps:
@@ -34,34 +36,35 @@ jobs:
           npm run check
           npm run verify
 
-      - name: Package dist archive
-        run: tar -C dist -czf site-dist.tar.gz .
+      - name: Publish dist snapshot to deploy-dist branch
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          rm -rf /tmp/deploy-stage
+          mkdir -p /tmp/deploy-stage
+          tar -C dist -czf /tmp/deploy-stage/site-dist.tar.gz .
+          cp scripts/deploy-local-release.sh /tmp/deploy-stage/deploy-local-release.sh
+          chmod +x /tmp/deploy-stage/deploy-local-release.sh
 
-      - name: Upload site artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: site-dist
-          path: site-dist.tar.gz
-          retention-days: 3
-          if-no-files-found: error
+          cd /tmp/deploy-stage
+          git init -b deploy-dist
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add site-dist.tar.gz deploy-local-release.sh
+          git commit -m "deploy: snapshot from ${GITHUB_SHA::7}"
+          git remote add origin "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          git push --force origin deploy-dist
 
   deploy:
     name: Atomic deploy on Aliyun runner
     needs: build
     runs-on: [self-hosted, linux]
     steps:
-      - name: Checkout deploy script
+      - name: Checkout deploy-dist snapshot
         uses: actions/checkout@v4
         with:
-          sparse-checkout: |
-            scripts/deploy-local-release.sh
-          sparse-checkout-cone-mode: false
-
-      - name: Download site artifact
-        uses: actions/download-artifact@v4
-        with:
-          name: site-dist
-          path: .
+          ref: deploy-dist
+          fetch-depth: 1
 
       - name: Deploy atomically on local host
         env:
@@ -71,8 +74,4 @@ jobs:
             echo "错误：请在 GitHub Secrets 配置 DEPLOY_WEBROOT" >&2
             exit 1
           fi
-          bash scripts/deploy-local-release.sh deploy site-dist.tar.gz
-
-      - name: Clean up release archive
-        if: always()
-        run: rm -f site-dist.tar.gz
+          bash ./deploy-local-release.sh deploy ./site-dist.tar.gz

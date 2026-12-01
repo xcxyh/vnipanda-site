@@ -8,8 +8,8 @@
 
 仓库已配置两阶段 GitHub Actions 工作流（[.github/workflows/deploy.yml](./.github/workflows/deploy.yml)）：
 
-1. **`build` 阶段（`ubuntu-latest`）**：每次向 `main` 分支推送代码或手动触发时，在 GitHub 托管机执行 `npm ci` → `npm run check` → `npm run verify`，将校验通过的 `dist/` 打包为 `site-dist.tar.gz` 上传为构建产物；
-2. **`deploy` 阶段（阿里云 ECS `self-hosted` Runner）**：服务器本机上的 Runner 拉取产物并调用 [scripts/deploy-local-release.sh](./scripts/deploy-local-release.sh) 完成原子目录交换与 HTTPS 回环校验，**全程无外部 SSH 登录，不再触发阿里云异地登录告警**，也无需在 GitHub 保存服务器 SSH 私钥。
+1. **`build` 阶段（`ubuntu-latest`）**：每次向 `main` 分支推送代码或手动触发时，在 GitHub 托管机执行 `npm ci` → `npm run check` → `npm run verify`，将校验通过的 `dist/` 打包并强制推送到孤立分支 `deploy-dist`（始终仅保留最新 1 个快照，不污染 `main` 历史，也避免国内 ECS 下载 GitHub Artifact 走 Azure Blob 慢/卡）；
+2. **`deploy` 阶段（阿里云 ECS `self-hosted` Runner）**：服务器本机上的 Runner 直接拉取 `deploy-dist` 快照并调用 [scripts/deploy-local-release.sh](./scripts/deploy-local-release.sh) 完成原子目录交换与 HTTPS 回环校验，**全程无外部 SSH 登录，不再触发阿里云异地登录告警**，也不占用 ECS 构建内存。
 
 ### 1. 需要在 GitHub 仓库配置的 Secrets
 
