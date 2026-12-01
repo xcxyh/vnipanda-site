@@ -11,7 +11,8 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  deploy:
+  build:
+    name: Build and verify
     runs-on: ubuntu-latest
     env:
       ASTRO_TELEMETRY_DISABLED: "1"
@@ -33,31 +34,45 @@ jobs:
           npm run check
           npm run verify
 
-      - name: Prepare SSH key and known_hosts
+      - name: Package dist archive
+        run: tar -C dist -czf site-dist.tar.gz .
+
+      - name: Upload site artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: site-dist
+          path: site-dist.tar.gz
+          retention-days: 3
+          if-no-files-found: error
+
+  deploy:
+    name: Atomic deploy on Aliyun runner
+    needs: build
+    runs-on: [self-hosted, linux]
+    steps:
+      - name: Checkout deploy script
+        uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            scripts/deploy-local-release.sh
+          sparse-checkout-cone-mode: false
+
+      - name: Download site artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: site-dist
+          path: .
+
+      - name: Deploy atomically on local host
         env:
-          ALIYUN_SSH_KEY: ${{ secrets.ALIYUN_SSH_KEY }}
-          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
           DEPLOY_WEBROOT: ${{ secrets.DEPLOY_WEBROOT }}
         run: |
-          if [[ -z "$ALIYUN_SSH_KEY" || -z "$DEPLOY_HOST" || -z "$DEPLOY_WEBROOT" ]]; then
-            echo "错误：请在 GitHub Secrets 配置 ALIYUN_SSH_KEY、DEPLOY_HOST、DEPLOY_WEBROOT" >&2
+          if [[ -z "$DEPLOY_WEBROOT" ]]; then
+            echo "错误：请在 GitHub Secrets 配置 DEPLOY_WEBROOT" >&2
             exit 1
           fi
-          mkdir -p "$HOME/.ssh"
-          chmod 700 "$HOME/.ssh"
-          printf '%s\n' "$ALIYUN_SSH_KEY" > "$HOME/.ssh/aliyun_deploy.pem"
-          chmod 600 "$HOME/.ssh/aliyun_deploy.pem"
-          ssh-keyscan -H "$DEPLOY_HOST" >> "$HOME/.ssh/known_hosts"
-          chmod 644 "$HOME/.ssh/known_hosts"
+          bash scripts/deploy-local-release.sh deploy site-dist.tar.gz
 
-      - name: Deploy atomically to server
-        env:
-          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
-          DEPLOY_USER: ${{ secrets.DEPLOY_USER || 'root' }}
-          DEPLOY_WEBROOT: ${{ secrets.DEPLOY_WEBROOT }}
-          SSH_KEY: /home/runner/.ssh/aliyun_deploy.pem
-        run: bash scripts/deploy-aliyun.sh deploy
-
-      - name: Clean up SSH key
+      - name: Clean up release archive
         if: always()
-        run: rm -f "$HOME/.ssh/aliyun_deploy.pem"
+        run: rm -f site-dist.tar.gz

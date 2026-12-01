@@ -4,24 +4,43 @@
 
 ---
 
-## 一、全自动发布（推荐：写完推 GitHub 自动上线）
+## 一、全自动发布（推荐：GitHub 构建 + 阿里云 Self-Hosted Runner 零 SSH 上线）
 
-仓库已配置 GitHub Actions 工作流（[.github/workflows/deploy.yml](./.github/workflows/deploy.yml)）：
+仓库已配置两阶段 GitHub Actions 工作流（[.github/workflows/deploy.yml](./.github/workflows/deploy.yml)）：
 
-- 每次向 `main` 分支 **推送代码（`git push`）**，或在 GitHub 网页直接新建/编辑 `src/content/blog/*.md` 点击 Commit；
-- GitHub Actions 会在约 1–2 分钟内自动完成 `npm ci` → `npm run check` → `npm run verify` → **原子发布到 `https://vnipanda.xyz/`**；
-- 也可以在 GitHub 仓库的 **Actions → Deploy to Aliyun → Run workflow** 手动触发重部署。
+1. **`build` 阶段（`ubuntu-latest`）**：每次向 `main` 分支推送代码或手动触发时，在 GitHub 托管机执行 `npm ci` → `npm run check` → `npm run verify`，将校验通过的 `dist/` 打包为 `site-dist.tar.gz` 上传为构建产物；
+2. **`deploy` 阶段（阿里云 ECS `self-hosted` Runner）**：服务器本机上的 Runner 拉取产物并调用 [scripts/deploy-local-release.sh](./scripts/deploy-local-release.sh) 完成原子目录交换与 HTTPS 回环校验，**全程无外部 SSH 登录，不再触发阿里云异地登录告警**，也无需在 GitHub 保存服务器 SSH 私钥。
 
-### 需要在 GitHub 仓库配置的 Secrets
+### 1. 需要在 GitHub 仓库配置的 Secrets
 
-在仓库 `Settings → Secrets and variables → Actions` 配置以下加密变量：
+在仓库 `Settings → Secrets and variables → Actions` 中只需保留 1 个 Secret：
 
 | Secret 名称 | 说明 |
 | --- | --- |
-| `ALIYUN_SSH_KEY` | 服务器登录私钥完整内容（PEM 格式） |
-| `DEPLOY_HOST` | 目标服务器 IP 或主机名 |
-| `DEPLOY_WEBROOT` | 线上静态站点根目录的绝对路径 |
-| `DEPLOY_USER` | SSH 登录用户名（可选，默认 `root`） |
+| `DEPLOY_WEBROOT` | 线上静态站点根目录的绝对路径（例如 `/www/wwwroot/vnipanda.xyz`） |
+
+> 切换完成后，可以安全删除原先不再使用的 `ALIYUN_SSH_KEY`、`DEPLOY_HOST`、`DEPLOY_USER` 三个 Secrets。
+
+### 2. 在阿里云 ECS 安装 Self-Hosted Runner（一次性配置）
+
+1. 打开 GitHub 仓库：**`Settings → Actions → Runners → New self-hosted runner`**，选择 **Linux / x64**，复制页面给出的下载与 `./config.sh` 注册命令（含一次性 token）。
+2. 登录阿里云 ECS，按以下建议部署为常驻后台服务（建议用能读写 `$DEPLOY_WEBROOT` 及其父目录的专用用户或 `root`）：
+
+```bash
+mkdir -p /opt/actions-runner && cd /opt/actions-runner
+# 1) 按 GitHub 页面提示下载并解压 actions-runner-linux-x64-*.tar.gz
+# 2) 注册 Runner（保持默认标签 self-hosted, linux 即可；若以 root 运行需先 export RUNNER_ALLOW_RUNASROOT=1）
+./config.sh --url https://github.com/xcxyh/vnipanda-site --token <你的注册TOKEN> --name aliyun-vnipanda --unattended
+
+# 3) 安装并启动 systemd 常驻服务（开机自启）
+./svc.sh install
+./svc.sh start
+./svc.sh status
+```
+
+3. 回到 GitHub 仓库的 `Settings → Actions → Runners`，看到 `aliyun-vnipanda` 显示为 **Idle（绿色）** 即配置成功。后续每次 `git push origin main` 都会自动走两阶段无 SSH 发布。
+
+> 若使用独立非 root 用户运行 Runner，确保该用户对 `DEPLOY_WEBROOT` 及其父目录（用于创建同分区 `.site-release.*` 与 `.site-deploy.lock`）具备读写与 `renameat2` 权限。
 
 ---
 
