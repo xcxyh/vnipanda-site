@@ -44,7 +44,7 @@ upload_release() {
       ssh_cmd+=" -i $(printf '%q' "$SSH_KEY")"
     fi
     echo "使用增量 rsync (--checksum --link-dest) 同步变更文件..."
-    rsync -az --checksum --no-owner --no-group --chmod=D755,F644 --stats \
+    rsync -az --checksum --no-owner --no-group --chmod=Du=rwx,Dgo=rx,Fu=rw,Fgo=r --stats \
       --link-dest="$webroot" \
       -e "$ssh_cmd" \
       dist/ "${target}:${slot}/"
