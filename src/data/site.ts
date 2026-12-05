@@ -42,9 +42,9 @@ export const projects = [
 
 export const creatorStats = [
   { value: "98万+", label: "AI 短片累计播放", detail: "单集最高 67 万" },
-  { value: "4,600+", label: "小游戏累计游玩", detail: "《全搅进去》小红书上线" },
-  { value: "2,500+", label: "全网关注粉丝", detail: "抖音 · 视频号 · 小红书" },
-  { value: "3.5万+", label: "全网获赞与收藏", detail: "跨平台持续增长" },
+  { value: "7,800+", label: "小游戏玩家", detail: "3 款小红书上线 · 1.5 万+ 次游玩" },
+  { value: "2,700+", label: "全网关注粉丝", detail: "抖音 · 视频号 · 小红书" },
+  { value: "3.8万+", label: "全网获赞与收藏", detail: "跨平台持续增长" },
 ];
 
 export interface SocialProfile {

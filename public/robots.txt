@@ -2,6 +2,7 @@ User-agent: *
 Allow: /
 Disallow: /play/quan-jiao-jin-qu/
 Disallow: /play/quan-ji-shang-qu/
+Disallow: /play/quan-chuan-qi-lai/
 
 User-agent: OAI-SearchBot
 User-agent: ChatGPT-User
@@ -14,5 +15,6 @@ User-agent: Bytespider
 Allow: /
 Disallow: /play/quan-jiao-jin-qu/
 Disallow: /play/quan-ji-shang-qu/
+Disallow: /play/quan-chuan-qi-lai/
 
 Sitemap: https://vnipanda.xyz/sitemap-index.xml

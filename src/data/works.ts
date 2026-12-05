@@ -1,4 +1,4 @@
-import { games } from "./games";
+import { gameList, games } from "./games";
 import { codeRepositories, gameRepository, site } from "./site";
 
 export const categories = {
@@ -70,42 +70,44 @@ export const works: Work[] = [
     ],
   },
   {
-    id: "cream",
+    id: "mini-games",
     type: "game",
     featured: true,
-    title: games.cream.title,
+    title: "小红书解压小游戏合集",
     images: [
       "/images/works/quanjiaojinqu-01.jpg",
+      "/images/works/quanjishangqu-01.jpg",
+      "/images/works/quanchuanqilai-01.jpg",
       "/images/works/quanjiaojinqu-02.jpg",
-      "/images/works/quanjiaojinqu-03.jpg",
-      "/images/works/quanjiaojinqu-04.jpg",
+      "/images/works/quanjishangqu-02.jpg",
     ],
     summary:
-      "一份 0 卡电子甜品。在小红书笔记里搅奶油，感受六种小料各自的手感。",
+      "一个持续更新的轻量浏览器小游戏方向：挂在小红书笔记左下角免下载即玩，目前已上线《全搅进去》《全挤上去》《全串起来》三款。",
     description: [
-      "《全搅进去》是一款挂在小红书笔记左下角、点开不用下载就能直接玩的 0 卡解压甜品小游戏。当时想做个半夜刷到会莫名想搅两下的小东西，嫌纯代码画出来的奶油太像塑料涂色，就直接喂真实奶油照片调拉丝和光影，再给 6 种实拍小料分别调了物理手感——珍珠会 duang 地弹跳，奥利奥会慢慢沉下去，彩糖跟着勺子旋转散开。",
-      "为了让小红书小工具秒开，整包压到了 1.1 MB（远低于平台 10 MB 上限），连原创背景音乐《糖勺跳跳》和搅拌音效都没放音频文件，全部用 WebAudio 代码实时合成。玩法拆成 72 关闯关和自由甜品自助吧：前两关留进度条带你上手，第 3 关直接收走进度条让你盲搅，翻车还能喜提“草莓粉底液”。",
-      "上线后已经有 4,600+ 位玩家体验，版本也跟着评论区一路听劝更到 V1.1.3——连夜修掉了平板和荣耀老内核的绿屏问题，把大家点菜的“巧克力香蕉”加了进去，还做了 540×675 甜品出杯小票图，方便一键晒到评论区比拼。",
+      "小游戏是我目前在小红书上持续推进的一个独立创作方向——全部做成免下载、免登录、挂在笔记左下角就能点开玩的轻量互动小工具，让刷信息流的人随手解压，也把有趣的手作体验装进浏览器。两周 12 篇小游戏笔记累计获赞与收藏 3,691（1,603 赞 / 2,088 藏）、直接带来 276 个新增粉丝。",
+      "目前合集里已经正式上线了三款作品：第一款《全搅进去》主打 0 卡电子甜品搅奶油，5,600+ 人游玩、累计 1.1 万+ 次、近 7 日平均次日留存 9.1%；第二款《全挤上去》把奶油胶手机壳 DIY 搬进浏览器，上线一周多已有 2,300+ 人游玩、4,000+ 次使用，单篇置顶笔记收藏超 840、涨粉 131；第三款《全串起来》进一步切入玉石手串 DIY，用纯 Canvas 2D 零图片把整包压到 40 KB，刚上线正在持续爬坡。",
+      "这个方向会一直做下去：一边从纯情绪解压往贴近实体手作消费的场景靠（试色、定制清单、一键晒评论区），一边沉淀全机型兼容和快速听劝迭代的流程。后面新做出的每一款小游戏都会统一收进这个合集和站内在线试玩室。",
     ],
     highlights: [
-      "小红书正式上线，已有 4,600+ 人游玩，零安装点开笔记左下角即玩",
-      "72 关渐进闯关 + 甜品自助吧 + 成就手账，6 种实拍小料各有独立物理反馈",
-      "原创配乐《糖勺跳跳》与立体声搅拌音效纯 WebAudio 合成，整包仅 1.1 MB",
-      "支持一键生成 540×675 出杯小票晒评论区，同时支持在本站试玩室直接体验",
+      `目前已上线 ${gameList.length} 款小红书原生小工具（《全搅进去》《全挤上去》《全串起来》），累计 1.5 万+ 次游玩、7,800+ 去重玩家`,
+      "12 篇小游戏笔记累计涨粉 276、获赞与收藏 3,691（其中《全挤上去》单篇置顶笔记 841 收藏、131 涨粉）",
+      "免安装、免登录、纯前端零外部依赖，既可挂在小红书笔记左下角，也能在本站试玩室一键切换畅玩",
+      "作为独立方向长期更新，后续新小游戏都会持续收录进本合集并同步开放站内试玩",
     ],
-    statValue: "4,600+ 人玩过",
-    statDetail: "小红书已发布 · 72 关 · 1.1 MB",
+    statValue: "7,800+ 人玩过",
+    statDetail: `${gameList.length} 款 · 1.5 万+ 游玩 · 涨粉 276 · 赞藏 3,691`,
     metrics: [
-      { value: "4,600+", label: "小红书玩家使用" },
-      { value: "72 关", label: "甜品闯关与自助吧" },
-      { value: "1.1 MB", label: "零依赖整包体积" },
-      { value: "V1.1.3", label: "听劝持续更新" },
+      { value: "7,800+", label: "小红书去重玩家" },
+      { value: "1.5 万+", label: `累计游玩次数（${gameList.length} 款）` },
+      { value: "276", label: "系列笔记涨粉" },
+      { value: "3,691", label: "系列点赞与收藏" },
     ],
     playUrl: games.cream.playUrl,
     links: [
-      { label: "在线直接试玩", href: games.cream.playUrl, primary: true },
+      { label: "进入在线试玩室", href: "/play/", primary: true },
       redLink,
       gameSourceLink,
+      { label: "阅读涨粉复盘", href: "/2026/12/05/小红书小工具红利期的涨粉复盘/" },
     ],
   },
   {
@@ -179,40 +181,6 @@ export const works: Work[] = [
     ],
   },
   {
-    id: "phonecase",
-    type: "game",
-    featured: true,
-    title: `${games.phonecase.title} · 奶油胶手机壳 DIY`,
-    images: ["/images/works/quanjishangqu-01.jpg", "/images/works/quanjishangqu-02.jpg"],
-    summary:
-      "在手机壳上挤立体奶油胶、按 3D 树脂配件，还能一键导出 750×1200 高清定制图和材料清单。",
-    description: [
-      "做完《全搅进去》之后，很多玩家喜欢这种动手解压的电子手作感，于是接着做了第二款 0 卡解压小游戏《全挤上去》（Cream Atelier）——把小红书上很火的奶油胶手机壳 DIY 搬进浏览器，不用买胶、不怕翻车、也不用等晾干。",
-      "吸取了上一款游戏在老设备上 WebGL 偶发绿屏的教训，这一作的立体裱花引擎全程用纯 Canvas 2D 实现，零 WebGL 依赖，手机、平板和电脑都能稳稳跑起来。支持 iPhone 17 Pro Max 到 iPhone 16 五款机型的真实镜头模组（横向三摄条、药丸双摄、方圆三摄），换机型会自动重算奶油避让裁剪。",
-      "除了 18 关渐进接单闯关和自由挤壳工坊，做完手机壳还能一键保存 750×1200 正面无倾斜高清定制图和 540×675 DIY 材料清单小票——写清楚用了哪种底壳、几号花嘴和哪些配件，真的拿去发给淘宝定制店都能直接照着做。",
-    ],
-    highlights: [
-      "适配 iPhone 17 Pro Max / 17 Pro / 17 / 16 Pro Max / 16 五款机型，自动贴合镜头模组裁剪",
-      "纯 Canvas 2D 零 WebGL 立体裱花引擎，支持波浪 / 玫瑰 / 丝带 3 款花嘴与 8 色奶油胶（含 3 款双色拼挤）",
-      "内置奶油小熊、亮面草莓、粉色蝴蝶结等 8 款 3D 树脂配件，以及珍珠、糖针、细闪点缀",
-      "18 关接单闯关 + 自由工坊 + 12 格作品集，支持导出 750×1200 高清定制图与 DIY 材料清单小票",
-    ],
-    statValue: "在线可玩",
-    statDetail: "5 款 iPhone 机型 · 18 关接单",
-    metrics: [
-      { value: "5 款", label: "iPhone 动态镜头适配" },
-      { value: "18 关", label: "渐进式接单闯关" },
-      { value: "8 款", label: "3D 树脂配件 + 3 款花嘴" },
-      { value: "750×1200", label: "高清定制图与材料小票" },
-    ],
-    playUrl: games.phonecase.playUrl,
-    links: [
-      { label: "在线直接试玩", href: games.phonecase.playUrl, primary: true },
-      redLink,
-      gameSourceLink,
-    ],
-  },
-  {
     id: "pipeline",
     type: "tool",
     featured: true,
@@ -243,7 +211,7 @@ export const works: Work[] = [
   {
     id: "gallery",
     type: "tool",
-    featured: false,
+    featured: true,
     title: "Nano Gallery",
     images: ["/images/works/nano-gallery-01.jpg", "/images/works/nano-gallery-02.jpg"],
     summary: "一座自托管的 AI 生图模板画廊，收录可复用的提示词、参考图与 Remix 玩法。",

@@ -10,7 +10,7 @@ export default defineConfig({
     sitemap({
       filter(url) {
         const path = new URL(url).pathname.replace(/\/$/, "");
-        return !["/404", "/404.html", "/play/quan-jiao-jin-qu", "/play/quan-ji-shang-qu"]
+        return !["/404", "/404.html", "/play/quan-jiao-jin-qu", "/play/quan-ji-shang-qu", "/play/quan-chuan-qi-lai", "/works/cream", "/works/phonecase"]
           .some((excluded) => path === excluded || path.startsWith(excluded + "/"));
       },
     }),

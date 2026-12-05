@@ -4,7 +4,7 @@
 
 - 整合皮克Pixel 的 AI 短片、小游戏、工具与开源项目。
 - 首页展示真实创作成绩，作品馆为每件作品提供可分享的独立详情页。
-- 在同一个站内试玩室提供《全搅进去》和《全挤上去》。
+- 在同一个站内试玩室提供《全搅进去》《全挤上去》《全串起来》等小游戏。
 - 完整保留 31 篇历史 Hexo 文章和原始永久链接。
 
 ## 2. 技术栈
@@ -23,14 +23,14 @@
    - 精选目录展示六件作品，按全部、AI 短片、小游戏和工具与开源筛选。整卡进入详情，底部快捷按钮独立操作。
    - 最近在写显示最新八篇文章。页脚链接到 Nano Codin、Nano Gallery 与小游戏开源仓库。
 2. **`/works/` 作品馆**
-   - 展示全部七件作品，数量读取 `works.length`。共用首页的分类、卡片、成绩与试玩导览。
+   - 展示全部六件作品，数量读取 `works.length`。小游戏统一收拢在「小红书解压小游戏合集」（`/works/mini-games/`）中，不再在作品馆里逐个拆开罗列；点进合集页后按 `src/data/games.ts` 动态列出所有已收录小游戏。
 3. **`/works/[id]/` 作品详情**
    - `getStaticPaths` 根据 `works` 生成所有详情页。页内包含分类、标题、摘要、操作按钮、核心数据、项目介绍、原比例图集与相邻作品导航。
-   - 带 `playUrl` 的作品另显示试玩横幅。操作支持站内链接、新标签外链和抖音号复制。
+   - `type === "game"` 的小游戏合集页在核心数据下方直接展示已收录小游戏卡片网格，每张卡直达对应试玩室。旧地址 `/works/cream/` 与 `/works/phonecase/` 保留静态重定向至 `/works/mini-games/`。
 4. **`/play/` 在线试玩**
-   - 默认加载《全搅进去》。参数 `?game=quan-jiao-jin-qu` 与 `?game=quan-ji-shang-qu` 可分别直达指定游戏。
-   - 两个同源 iframe 目标分别为 `/play/quan-jiao-jin-qu/index.html?preview=1` 与 `/play/quan-ji-shang-qu/index.html?preview=1`。控制栏提供首页、作品馆、游戏切换、全屏与新窗口。
-   - 切换游戏时同步更新 iframe、按钮选中态和新窗口链接，以 `history.replaceState` 更新地址。两个 `public/play/` 下的游戏目录均按原样拷贝。
+   - 默认加载《全搅进去》。参数 `?game=quan-jiao-jin-qu`、`?game=quan-ji-shang-qu`、`?game=quan-chuan-qi-lai` 可分别直达指定游戏。
+   - 同源 iframe 目标为 `/play/<id>/index.html?preview=1`。控制栏提供首页、作品馆、游戏切换、全屏与新窗口。
+   - 切换游戏时同步更新 iframe、按钮选中态和新窗口链接，以 `history.replaceState` 更新地址。`public/play/` 下的游戏目录均按原样拷贝。
 5. **`/blog/` 博客归档**
    - 31 篇文章按年份分组（2026 / 2025 / 2024），支持分类筛选及按标题、标签、摘要即时搜索。
 6. **`/[...slug]/` 文章详情**
@@ -50,12 +50,11 @@
 | ID | 作品 | 核心成绩 | 首页精选 |
 | --- | --- | --- | --- |
 | `revive` | 复活者计划 RE:VIVE | 82 万播放 | 是 |
-| `cream` | 全搅进去 | 4,609 人玩过 | 是 |
-| `phonecase` | 全挤上去 · 奶油胶手机壳 DIY | 在线可玩 | 是 |
-| `absurd` | 现实荒诞短片 | 16.6 万播放 | 是 |
+| `mini-games` | 小红书解压小游戏合集 | 7,800+ 人玩过（3 款） | 是 |
 | `codin` | Nano Codin | v0.2.1 开源 | 是 |
+| `absurd` | 现实荒诞短片 | 16.6 万播放 | 是 |
 | `pipeline` | 全自动 AI 讲解视频生产线 | 4 集成片 | 是 |
-| `gallery` | Nano Gallery | 自托管运行 | 仅作品馆 |
+| `gallery` | Nano Gallery | 20+ 模板上线 | 是 |
 
 ## 5. 构建与部署验收
 

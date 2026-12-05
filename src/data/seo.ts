@@ -1,4 +1,5 @@
 import { postUrl, reading, type Post } from "./blog";
+import { gameList } from "./games";
 import { codeRepositories, creator, projects, site } from "./site";
 import { works, type Work } from "./works";
 
@@ -53,7 +54,7 @@ export const seoPages = {
   play: {
     path: "/play/",
     name: "在线试玩",
-    description: "在浏览器里试玩皮克Pixel 的《全搅进去》和《全挤上去》，体验搅奶油与奶油胶手机壳 DIY。",
+    description: "在浏览器里试玩皮克Pixel 的《全搅进去》《全挤上去》《全串起来》，体验搅奶油、奶油胶手机壳 DIY 与玉石手串 DIY。",
   },
   notFound: {
     path: "/404.html",
@@ -229,10 +230,26 @@ export function postJsonLd(post: Post) {
 }
 
 export function playJsonLd() {
-  const entries = works.flatMap((work) => work.type === "game" && work.playUrl
-    ? [{ name: work.title, url: absoluteUrl(work.playUrl), item: workEntity(work) }]
-    : [],
-  );
+  const entries = gameList.map((item) => {
+    const url = absoluteUrl(item.playUrl);
+    return {
+      name: item.title,
+      url,
+      item: {
+        "@type": "VideoGame",
+        "@id": url + "#game",
+        url,
+        name: item.title,
+        description: item.summary,
+        image: [absoluteUrl(item.cover)],
+        creator: { "@id": personId },
+        author: { "@id": personId },
+        gamePlatform: "Web browser",
+        playMode: "https://schema.org/SinglePlayer",
+        potentialAction: { "@type": "PlayGameAction", target: url },
+      },
+    };
+  });
   const list = itemList(absoluteUrl("/play/#games"), "浏览器小游戏", entries);
   const page = { ...webPage(seoPages.play), mainEntity: { "@id": list["@id"] } };
   return graph(website, person, page, list);

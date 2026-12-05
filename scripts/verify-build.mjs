@@ -11,7 +11,7 @@ async function built(path) {
 }
 
 const publicPages = ["index.html", "works/index.html", "about/index.html"];
-const games = ["play/quan-jiao-jin-qu", "play/quan-ji-shang-qu"];
+const games = ["play/quan-jiao-jin-qu", "play/quan-ji-shang-qu", "play/quan-chuan-qi-lai"];
 for (const page of [
   ...publicPages,
   "play/index.html",
@@ -98,7 +98,7 @@ for (const [page, types] of [
   ["about/index.html", ["ProfilePage", "Person", "BreadcrumbList"]],
   ["works/index.html", ["CollectionPage", "ItemList", "BreadcrumbList"]],
   ["works/codin/index.html", ["SoftwareApplication", "BreadcrumbList"]],
-  ["works/cream/index.html", ["VideoGame", "BreadcrumbList"]],
+  ["works/mini-games/index.html", ["VideoGame", "BreadcrumbList"]],
   ["works/revive/index.html", ["CreativeWorkSeries", "BreadcrumbList"]],
   ["blog/index.html", ["CollectionPage", "BreadcrumbList"]],
   ["play/index.html", ["WebPage", "ItemList"]],
@@ -172,7 +172,7 @@ assert(blogImageRefs >= 150, "文章本地配图数量异常");
 
 const works = await readFile("src/data/works.ts", "utf8");
 const workIds = Array.from(works.matchAll(/^\s+id: "([^"]+)",$/gm), ([, id]) => id);
-assert.deepEqual(workIds, ["revive", "cream", "codin", "absurd", "phonecase", "pipeline", "gallery"], "作品列表与顺序异常");
+assert.deepEqual(workIds, ["revive", "mini-games", "codin", "absurd", "pipeline", "gallery"], "作品列表与顺序异常");
 for (const id of workIds) {
   await built(join("works", id, "index.html"));
   const url = `${siteUrl}/works/${id}/`;

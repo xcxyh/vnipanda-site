@@ -1,4 +1,5 @@
 import { postUrl, type Post } from "./blog";
+import { gameList } from "./games";
 import { absoluteUrl, workPath } from "./seo";
 import { codeRepositories, creator, creatorStats, platforms, projects, site } from "./site";
 import { categories, works } from "./works";
@@ -50,6 +51,11 @@ export function llmsIndex(posts: Post[]) {
     "## 全部作品",
     ...works.map((work) =>
       `- ${textLink(work.title, workPath(work))}: ${categories[work.type]} · ${work.statValue}（${work.statDetail}）。${work.summary}`,
+    ),
+    "",
+    "## 收录小游戏（在线试玩）",
+    ...gameList.map((item) =>
+      `- ${textLink(`《${item.title}》`, item.playUrl)}: ${item.subtitle} · ${item.statValue}（${item.statDetail}）。${item.summary}`,
     ),
     "",
     "## 全部博客文章",

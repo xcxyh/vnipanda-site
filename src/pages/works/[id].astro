@@ -1,6 +1,7 @@
 ---
 import Site from '../../layouts/Site.astro';
 import WorkAction from '../../components/WorkAction.astro';
+import { gameList } from '../../data/games';
 import { workJsonLd } from '../../data/seo';
 import { categories, works, type Work } from '../../data/works';
 
@@ -37,7 +38,32 @@ const { work, previous, next } = Astro.props;
       </dl>
     </section>
 
-    {work.playUrl && (
+    {work.type === 'game' ? (
+      <section class="work-section" aria-labelledby="work-games-title">
+        <h2 id="work-games-title">已收录小游戏（{gameList.length} 款）</h2>
+        <div class="gridworks">
+          {gameList.map((item, index) => (
+            <article class="card">
+              <div class="cover">
+                <img src={item.cover} alt={`${item.title}封面`} loading={index < 3 ? 'eager' : 'lazy'}/>
+              </div>
+              <div class="cardbody">
+                <div class="caption">{item.subtitle}</div>
+                <h3>《{item.title}》</h3>
+                <div class="card-stat">
+                  <strong>{item.statValue}</strong>
+                  <span>{item.statDetail}</span>
+                </div>
+                <p>{item.summary}</p>
+                <div class="actions">
+                  <a class="card-detail" href={item.playUrl} aria-label={`在线试玩：${item.title}`}>在线试玩 →</a>
+                </div>
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
+    ) : work.playUrl && (
       <a class="work-play" href={work.playUrl}>
         <strong>进入在线试玩室</strong>
         <span>立即开玩 →</span>

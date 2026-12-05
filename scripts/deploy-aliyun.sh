@@ -111,7 +111,8 @@ if [[ "$mode" == deploy ]]; then
   check_page /blog/ blog/index.html
   check_page /play/quan-jiao-jin-qu/index.html play/quan-jiao-jin-qu/index.html
   check_page /play/quan-ji-shang-qu/index.html play/quan-ji-shang-qu/index.html
-  check_page /works/phonecase/index.html works/phonecase/index.html
+  check_page /play/quan-chuan-qi-lai/index.html play/quan-chuan-qi-lai/index.html
+  check_page /works/mini-games/index.html works/mini-games/index.html
 fi
 touch "$slot.rollback-ready"
 trap - EXIT HUP INT TERM

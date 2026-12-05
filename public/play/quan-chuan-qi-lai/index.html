@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#131b18"><title>全串起来 · 玉石盘玩</title>
+<link rel="stylesheet" href="./style.css">
+</head><body class="theme-dark">
+<div class="atelier">
+  <header>
+    <div class="brand"><strong>全串起来</strong><span id="count-pill">0/16</span></div>
+    <div class="top-tools">
+      <button id="torch-btn" type="button" aria-pressed="false" title="打灯看水头">🔦</button>
+      <button id="rank-btn" type="button" title="今日最贵玉石榜">🏆 榜</button>
+      <button id="history-btn" type="button" title="我的历史藏馆">🗂️ 藏</button>
+      <button id="theme-btn" type="button" title="切换暗盘/宣纸盘">🌗</button>
+      <button id="sound-btn" type="button" aria-pressed="true" title="开关声音">🔊</button>
+    </div>
+  </header>
+
+  <section class="stage" aria-label="玉石盘">
+    <span id="patina-pill" class="patina-float" hidden>包浆 0%</span>
+    <div class="tray-slot"><canvas id="tray" aria-label="玉石手串，拖动可盘玉或移动打灯"></canvas></div>
+    <div class="float-bar">
+      <button id="inspire-btn" type="button">✨ 换一串</button>
+      <button id="rough-btn" type="button">🪨 开原石</button>
+      <button id="view3d-btn" type="button" aria-pressed="false">🧊 3D</button>
+      <button id="rub-btn" type="button">↻ 盘玉</button>
+      <button id="undo-btn" type="button" disabled>↶</button>
+      <button id="clear-btn" type="button" disabled>清空</button>
+    </div>
+  </section>
+
+  <section class="dock" aria-label="选玉区">
+    <div class="cats">
+      <button data-cat="jade" aria-pressed="true">翡翠玉石</button>
+      <button data-cat="crystal">天然水晶</button>
+      <button data-cat="mineral">奇珍文玩</button>
+      <button data-cat="accent">古法配饰</button>
+    </div>
+    <div id="bead-bar" class="bead-bar"></div>
+    <button id="done-btn" class="primary" type="button" disabled>完成出图 →</button>
+  </section>
+
+  <p id="toast" role="status" hidden></p>
+</div>
+
+<div id="modal" class="overlay" hidden>
+  <section class="sheet" role="dialog" aria-modal="true" aria-label="玉阁面板">
+    <button id="close-btn" class="close-x" type="button" aria-label="关闭">×</button>
+    <div id="cert-pane" hidden>
+      <div id="poster"></div>
+      <button id="comment-btn" class="primary comment-cta" type="button">📸 晒到评论区</button>
+      <button id="submit-rank-btn" class="gold-cta" type="button">🏆 冲今日最贵榜</button>
+      <div class="sheet-row">
+        <button id="save-btn" class="ghost-btn" type="button">💾 存图</button>
+        <button id="again-btn" class="ghost-btn" type="button">再串一串</button>
+      </div>
+      <p id="social-status" role="status"></p>
+      <div id="image-preview" hidden><img id="full-image" alt="玉石手串高清图，可长按保存"></div>
+    </div>
+    <div id="history-pane" hidden>
+      <div class="pane-head"><h2>我的藏馆</h2><span id="hist-meta">最高 ¥0</span></div>
+      <div id="hist-grid" class="hist-grid"></div>
+    </div>
+    <div id="rank-pane" hidden>
+      <div class="pane-head"><h2>今日最贵玉石榜</h2><span id="rank-sub">按单串估值排名</span></div>
+      <div id="rank-mine" class="rank-mine"></div>
+      <ol id="rank-list" class="rank-list"></ol>
+      <p id="rank-note" class="rank-note"></p>
+    </div>
+    <div id="rough-pane" hidden>
+      <div class="pane-head"><h2>原石开窗</h2><span id="rough-pct">擦石皮 0%</span></div>
+      <div class="rough-stage"><canvas id="rough-cv" aria-label="手指擦拭原石去皮开窗"></canvas></div>
+      <div id="rough-res" class="rough-res">手指在原石上摩擦去皮，开窗出高货 ✨</div>
+      <button id="rough-quick-btn" class="gold-cta" type="button">⚡ 一键开窗打灯</button>
+      <div id="rough-actions" class="sheet-row" hidden>
+        <button id="rough-equip-btn" class="primary" style="margin-top:0;flex:1.3" type="button">✨ 串入手串</button>
+        <button id="rough-again-btn" class="ghost-btn" type="button">🪨 再开一块</button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script src="./catalog.js"></script>
+<script src="./audio.js"></script>
+<script src="./music.js"></script>
+<script src="./jade-engine.js"></script>
+<script src="./rough.js"></script>
+<script src="./storage.js"></script>
+<script src="./rank.js"></script>
+<script src="./social.js"></script>
+<script src="./viewport.js"></script>
+<script src="./app.js"></script>
+</body></html>
